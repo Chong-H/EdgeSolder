@@ -1,0 +1,90 @@
+{
+  "videos": {
+    "云边协同返修": {
+      "frames": 10096,
+      "seconds": 336.53333333333336,
+      "cues": 51,
+      "sha256": "d537014509007081a4b777e827f9567ba274707fb238293f5344a438017ff8e9"
+    },
+    "仿真专辑": {
+      "frames": 6826,
+      "seconds": 227.53333333333333,
+      "cues": 35,
+      "sha256": "023ac0f9ba981b047ca81000f0ec02b5182faf41d0da07e24d4f1d42df9f6471"
+    },
+    "拆焊轻触与对位": {
+      "frames": 1342,
+      "seconds": 44.733333333333334,
+      "cues": 7,
+      "sha256": "57d57e8dbb47596117d89da4a8adffc123bb4f8f7c49f1e4957ed22a674d9ff8"
+    }
+  },
+  "slide_count": 4,
+  "process": {
+    "armSeconds": 189.53333333333333,
+    "networkSeconds": 38.0,
+    "clean": 1.0,
+    "pad36Dose": 0.16327,
+    "pad36HeightBefore": 0.4151114408786481,
+    "pad36HeightAfter": 1.0000106738163876,
+    "correctedYawDeg": [
+      90.00020731875595,
+      0.001682301407128519
+    ],
+    "gate": 0.8,
+    "fluxPassesBeforeDesolder": 4,
+    "fluxAfterPaste": false
+  },
+  "probeModelMicrons": {
+    "peak": 17.825842592055498,
+    "min": -0.4730079595566426,
+    "end": -2.008701825746723e-07,
+    "yawRangeDeg": 0.00026119693375336266
+  },
+  "placement": {
+    "checkedFrames": 891,
+    "pinsPerFrame": 40,
+    "minFootOverlap": 1.0,
+    "maxYawDeg": 0.007393100958324794,
+    "maxReflowExcursionModelMicrons": 5.586516707777808
+  },
+  "scope": "Uncalibrated demonstration model. Projected pin-to-pad overlap does not establish solder joint quality.",
+  "controlledComparison": {
+    "delay_edge": {
+      "peakTemperatureC": 240.903860000869,
+      "peakTimeS": 0.652,
+      "overshootAboveTargetC": 0.9038600008690025,
+      "firstActualThresholdCrossingS": 0.648,
+      "cutoffTimeS": 0.652,
+      "finalTemperatureC": 122.70810021575947,
+      "exposureAbove260S": 0.0
+    },
+    "delay_cloud": {
+      "peakTemperatureC": 294.64048711671734,
+      "peakTimeS": 0.9480000000000001,
+      "overshootAboveTargetC": 54.64048711671734,
+      "firstActualThresholdCrossingS": 0.648,
+      "cutoffTimeS": 0.9480000000000001,
+      "finalTemperatureC": 171.07544237000013,
+      "exposureAbove260S": 0.44
+    },
+    "outage_edge": {
+      "peakTemperatureC": 240.903860000869,
+      "peakTimeS": 0.652,
+      "overshootAboveTargetC": 0.9038600008690025,
+      "firstActualThresholdCrossingS": 0.648,
+      "cutoffTimeS": 0.652,
+      "finalTemperatureC": 122.70810021575947,
+      "exposureAbove260S": 0.0
+    },
+    "outage_cloud": {
+      "peakTemperatureC": 322.15028974209577,
+      "peakTimeS": 1.1520000000000001,
+      "overshootAboveTargetC": 82.15028974209577,
+      "firstActualThresholdCrossingS": 0.648,
+      "cutoffTimeS": 1.1520000000000001,
+      "finalTemperatureC": 206.81747356397415,
+      "exposureAbove260S": 0.812
+    }
+  }
+}

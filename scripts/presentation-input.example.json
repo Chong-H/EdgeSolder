@@ -1,0 +1,64 @@
+{
+  "runtimeRoot": "C:/path/to/runtime/dependencies",
+  "skillDir": "C:/path/to/skills/presentations",
+  "overview": "deliverables/verification/workstation-clean.png",
+  "product": "deliverables/verification/workstation-clean.png",
+  "thermal": "deliverables/verification/edge-step3.png",
+  "assumptions": [
+    [
+      "实验条件",
+      "云边协同",
+      "纯云端控制"
+    ],
+    [
+      "热积分步长",
+      "5 ms",
+      "5 ms"
+    ],
+    [
+      "控制更新周期",
+      "5 ms（200 Hz）",
+      "500 ms（2 Hz）"
+    ],
+    [
+      "延迟设定",
+      "3–4.5 ms",
+      "350–850 ms"
+    ],
+    [
+      "实际平均数据龄期",
+      "5.0 ms",
+      "593.7 ms"
+    ],
+    [
+      "模型、控制律与路径",
+      "相同",
+      "相同"
+    ],
+    [
+      "控制随机种子",
+      "42",
+      "42"
+    ]
+  ],
+  "results": {
+    "edge": {
+      "durationSec": 78.605000000001,
+      "updates": 15721,
+      "peakC": 248.95205688476562,
+      "overheatSec": 0
+    },
+    "cloud": {
+      "durationSec": 79.46000000000022,
+      "updates": 159,
+      "peakC": 269.0145263671875,
+      "overheatSec": 1.7199999999999853
+    },
+    "source": "deliverables/verification/edge-seed42.json and cloud-seed42.json",
+    "seedLabel": "随机种子42",
+    "notes": [
+      "仿真时间5ms步长，离散采样使边缘实际平均反馈数据龄期为5ms。",
+      "控制链路延迟设定与实际样本数据龄期分别统计，二者均属于模型，并非网络RTT实测。"
+    ]
+  }
+}

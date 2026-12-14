@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>EdgeSolder · 云边协同多臂具身返修工作站 仿真</title>
+<style>
+  :root { --c1:#38d6ff; --c2:#ff9b3d; --c3:#b48cff; --ok:#3dffa0; --warn:#ff4d5e; --bg:rgba(8,16,28,.78); }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#070b12; color:#d8e6f5;
+    font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif; }
+  #app canvas { display:block; }
+  .panel { background:var(--bg); border:1px solid rgba(56,214,255,.25); border-radius:8px; padding:8px 10px;
+    backdrop-filter:blur(4px); box-shadow:0 0 18px rgba(0,0,0,.4); }
+  .panel h3 { margin:0 0 6px; font-size:12px; font-weight:600; color:var(--c1); letter-spacing:1px; }
+  #title { position:fixed; top:12px; left:16px; font-size:20px; text-shadow:0 0 12px rgba(56,214,255,.5); }
+  #title b { color:var(--c1); }
+  #modeBadge { font-size:12px; padding:3px 8px; border-radius:10px; margin-left:8px; vertical-align:middle;
+    background:rgba(61,255,160,.15); border:1px solid var(--ok); color:var(--ok); }
+  #modeBadge.cloud { background:rgba(255,77,94,.15); border-color:var(--warn); color:var(--warn); }
+  #caption { position:fixed; top:54px; left:50%; transform:translateX(-50%); font-size:22px; font-weight:600;
+    padding:8px 22px; border-radius:24px; background:rgba(8,16,28,.7); border:1px solid rgba(56,214,255,.35);
+    white-space:nowrap; transition:opacity .4s; text-shadow:0 0 10px rgba(56,214,255,.4); }
+  #caption:empty { opacity:0; }
+  #left { position:fixed; top:100px; left:16px; width:390px; height:calc(100% - 230px); display:flex; flex-direction:column; }
+  #log { flex:1; overflow:hidden; font-size:12.5px; line-height:1.55; display:flex; flex-direction:column; justify-content:flex-end; }
+  #log div { margin:2px 0; animation:fadein .4s; }
+  #log .tag { display:inline-block; min-width:52px; text-align:center; font-size:11px; border-radius:4px; padding:0 4px; margin-right:6px; }
+  .t-cloud { background:rgba(255,155,61,.2); color:var(--c2); border:1px solid var(--c2); }
+  .t-edge  { background:rgba(56,214,255,.15); color:var(--c1); border:1px solid var(--c1); }
+  .t-dev   { background:rgba(180,140,255,.15); color:var(--c3); border:1px solid var(--c3); }
+  .t-warn  { background:rgba(255,77,94,.2); color:var(--warn); border:1px solid var(--warn); }
+  .t-ok    { background:rgba(61,255,160,.15); color:var(--ok); border:1px solid var(--ok); }
+  @keyframes fadein { from{opacity:0; transform:translateX(-8px)} to{opacity:1; transform:none} }
+  #right { position:fixed; top:12px; right:16px; width:332px; display:flex; flex-direction:column; gap:8px; }
+  #right canvas { display:block; width:310px; }
+  #metrics { font-size:12px; line-height:1.7; }
+  #metrics .row { display:flex; justify-content:space-between; }
+  #metrics .v { color:#fff; font-family:Consolas,monospace; }
+  #bottom { position:fixed; left:16px; right:16px; bottom:12px; display:flex; flex-direction:column; gap:8px; align-items:center; }
+  #steps { display:flex; gap:4px; }
+  #steps div { font-size:12px; padding:5px 10px; border-radius:4px; background:rgba(20,32,48,.8); color:#7f93aa; border:1px solid #233246; transition:all .3s; }
+  #steps div.done { color:var(--ok); border-color:rgba(61,255,160,.5); }
+  #steps div.active { color:#fff; background:rgba(56,214,255,.25); border-color:var(--c1); box-shadow:0 0 10px rgba(56,214,255,.5); }
+  #ctrl { display:flex; gap:10px; align-items:center; font-size:13px; }
+  button, select { background:#12263a; color:#d8e6f5; border:1px solid #2f5677; border-radius:6px; padding:6px 14px; font-size:13px; cursor:pointer; font-family:inherit; }
+  button:hover { border-color:var(--c1); }
+  button.primary { background:#0f4f6e; border-color:var(--c1); }
+  #summary { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); width:520px; padding:20px 26px; font-size:14px; line-height:1.9; }
+  #summary h2 { margin:0 0 8px; font-size:20px; }
+  .hidden { display:none !important; }
+  body.clean #left, body.clean #right, body.clean #bottom #ctrl { display:none; }
+  #hint { position:fixed; right:16px; bottom:14px; font-size:11px; color:#5d738a; }
+  #modelNote { position:fixed; top:42px; left:16px; font-size:11px; color:#8fa5bb; white-space:nowrap; }
+  #caption { top:62px; }
+  #left { top:116px; height:calc(100% - 246px); }
+  @media(max-height:900px){ #right{width:266px} #right canvas{width:244px} #left{width:310px;font-size:11px} #log{font-size:11px} #caption{font-size:18px} #steps div{padding:4px 6px;font-size:10px} #metrics{font-size:11px} }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="title"><b>EdgeSolder</b> · 云边协同多臂具身返修工作站 <span id="modeBadge">云边协同模式</span></div>
+<div id="caption"></div>
+<div id="modelNote">概念产品 / 简化物理仿真 · 云端诊断、检索与 AOI 为流程示意 · 260°C 为本场景阈值</div>
+<div id="left" class="panel"><h3>云 - 边 - 端 决策日志</h3><div id="log"></div></div>
+<div id="right">
+  <div class="panel"><h3>红外热成像 · 边缘节点实时分析</h3><canvas id="ir" width="310" height="310"></canvas></div>
+  <div class="panel"><h3>温度曲线（最高温 / 焊点最低温 / 风枪功率）</h3><canvas id="tchart" width="310" height="120"></canvas></div>
+  <div class="panel"><h3>镊子力 / 位移传感（触探回弹）</h3><canvas id="fchart" width="310" height="80"></canvas></div>
+  <div class="panel" id="metrics"></div>
+</div>
+<div id="bottom">
+  <div id="steps"></div>
+  <div id="ctrl">
+    <button id="btnStart" class="primary">▶ 开始演示</button>
+    <button id="btnReset">↺ 重置</button>
+    <button id="btnExport">↓ 导出数据</button>
+    <select id="selMode">
+      <option value="edge">架构：云边协同（边缘 200Hz 闭环）</option>
+      <option value="cloud">架构：纯云端控制（对比实验）</option>
+    </select>
+    <label>速度 <select id="selSpeed"><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option><option>4</option></select></label>
+    <label><input type="checkbox" id="chkAuto" checked> 自动运镜</label>
+    <button id="btnRec">● 录制视频</button>
+  </div>
+</div>
+<div id="summary" class="panel hidden"></div>
+<div id="hint">空格 开始 · H 隐藏面板 · 鼠标拖拽旋转 / 右键平移 / 滚轮缩放</div>
+
+<script type="text/plain" id="three-src">/*__THREE_SRC__*/</script>
+<script>
+  // 将内嵌 three.js 转为模块 URL，使 file:// 双击即可运行（无需服务器/联网）
+  (function(){
+    const src = document.getElementById('three-src').textContent;
+    const url = URL.createObjectURL(new Blob([src], {type:'text/javascript'}));
+    const im = document.createElement('script');
+    im.type = 'importmap';
+    im.textContent = JSON.stringify({imports:{three:url}});
+    document.currentScript.after(im);
+  })();
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+window.__errors = [];
+window.addEventListener('error', e => { window.__errors.push(String(e.message)); document.title = 'ERR: ' + e.message + ' @' + e.lineno; });
+window.addEventListener('unhandledrejection', e => { window.__errors.push(String(e.reason)); document.title = 'REJ: ' + (e.reason && e.reason.stack || e.reason); });
+
+const $ = id => document.getElementById(id);
+const v = (x,y,z) => new THREE.Vector3(x,y,z);
+const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
+const ease = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const query = new URLSearchParams(location.search);
+const seed = Number(query.get('seed') || 42) >>> 0;
+const controlRandom = mulberry32(seed); // 独立于画面粒子，确保相同种子的实验可复现
+const FIXED_DT = .005;
+const labels = [];
+
+/* ============================ 渲染基础 ============================ */
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+$('app').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x090e16);
+scene.fog = new THREE.Fog(0x090e16, 450, 1000);
+const camera = new THREE.PerspectiveCamera(38, innerWidth/innerHeight, 1, 3000);
+camera.position.set(220,230,310);
+addEventListener('resize', () => { camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+scene.add(new THREE.HemisphereLight(0xc4dcff, 0x1a222c, 0.75));
+const key = new THREE.DirectionalLight(0xffffff, 2.4);
+key.position.set(120, 260, 160); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left:-180, right:180, top:180, bottom:-180, near:10, far:700 });
+key.shadow.bias = -0.0004;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x6fb0ff, 0.9); rim.position.set(-220, 140, -200); scene.add(rim);
+
+/* ============================ 场景：工作台 ============================ */
+const M = (color, rough=.5, metal=0, extra={}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness:rough, metalness:metal }, extra));
+function mesh(geo, mat, pos, parent=scene, shadow=true){ const m = new THREE.Mesh(geo, mat); if(pos) m.position.copy(pos); m.castShadow = shadow; m.receiveShadow = true; parent.add(m); return m; }
+
+const table = mesh(new THREE.BoxGeometry(560, 10, 380), M(0x1a2029, .85, .1), v(0,-19,0));
+const mat = mesh(new THREE.BoxGeometry(250, .6, 170), M(0x21384b, .9), v(0,-13.7,0));
+const grid = new THREE.GridHelper(560, 28, 0x2a3a4c, 0x1c2733); grid.position.y = -13.9; scene.add(grid);
+// PCB 支撑柱
+for (const [x,z] of [[-50,-33],[50,-33],[-50,33],[50,33]]) mesh(new THREE.CylinderGeometry(2.5,3,12.4,16), M(0x8a96a3,.3,.8), v(x,-7.8,z));
+
+/* ---------- PCB 贴图（程序生成） ---------- */
+const px = x => (x+55)*10, pz = z => (z+38)*10;
+function makeBoardTexture(){
+  const c = document.createElement('canvas'); c.width = 1100; c.height = 760; const g = c.getContext('2d');
+  g.fillStyle = '#0b4a31'; g.fillRect(0,0,1100,760);
+  const rnd = mulberry32(11);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.strokeStyle = '#11633f'; g.lineWidth = 5;
+  for (let i=0;i<80;i++){ let x=rnd()*1100, y=rnd()*760; g.beginPath(); g.moveTo(x,y);
+    for (let k=0;k<4;k++){ if (rnd()<.5) x += (rnd()-.5)*420; else y += (rnd()-.5)*300; g.lineTo(x,y); } g.stroke(); }
+  // U3 扇出走线
+  g.strokeStyle = '#1b7d4c'; g.lineWidth = 3.2;
+  for (let s=0;s<4;s++){ const a = s*Math.PI/2, dx=Math.cos(a), dz=Math.sin(a), tx=-dz, tz=dx;
+    for (let i=0;i<10;i++){ const o=(i-4.5);
+      const x0 = dx*7.4+tx*o, z0 = dz*7.4+tz*o, x1 = dx*11+tx*o, z1 = dz*11+tz*o, x2 = dx*(15+Math.abs(o)*.6)+tx*o*1.9, z2 = dz*(15+Math.abs(o)*.6)+tz*o*1.9;
+      g.beginPath(); g.moveTo(px(x0),pz(z0)); g.lineTo(px(x1),pz(z1)); g.lineTo(px(x2),pz(z2)); g.lineTo(px(x2+dx*12),pz(z2+dz*12)); g.stroke();
+      g.fillStyle = '#c9a25a'; g.beginPath(); g.arc(px(x2+dx*12),pz(z2+dz*12),5,0,7); g.fill();
+      g.fillStyle = '#0b4a31'; g.beginPath(); g.arc(px(x2+dx*12),pz(z2+dz*12),2,0,7); g.fill(); } }
+  // 丝印
+  g.strokeStyle = '#e9efe9'; g.fillStyle = '#e9efe9'; g.lineWidth = 2.5;
+  g.strokeRect(px(-8.6), pz(-8.6), 172, 172);
+  g.beginPath(); g.arc(px(-9.8), pz(-9.8), 5, 0, 7); g.fill();
+  g.font = 'bold 34px Consolas'; g.fillText('U3', px(-3.5), pz(-10.5));
+  g.font = 'bold 30px Consolas'; g.fillText('EdgeSolder Demo Board  REV 2.1', px(-50), pz(34));
+  g.font = '22px Consolas';
+  for (const [t,x,z] of [['R7',22,6],['R8',22,10],['C12',-24,8],['C13',-24,-8],['L1',28,-22],['U5',-32,-24],['J1',-44,22],['Y1',30,20],['C4',-14,22],['R2',14,-24]]) g.fillText(t, px(x), pz(z));
+  // 安装孔
+  for (const [x,z] of [[-50,-33],[50,-33],[-50,33],[50,33]]){ g.fillStyle='#c9a25a'; g.beginPath(); g.arc(px(x),pz(z),28,0,7); g.fill(); g.fillStyle='#0a0f14'; g.beginPath(); g.arc(px(x),pz(z),16,0,7); g.fill(); }
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  return tex;
+}
+const pcbSide = M(0x0a3d28, .6);
+const pcb = mesh(new THREE.BoxGeometry(110, 1.6, 76), [pcbSide, pcbSide, M(0xffffff, .42, .05, { map:makeBoardTexture() }), pcbSide, pcbSide, pcbSide], v(0,-0.8,0));
+
+/* ---------- 其他元器件 ---------- */
+const blackPlastic = M(0x17181b, .55), silver = M(0xd0d5db, .28, 1), tan = M(0xb08a5a, .6), gold = M(0xd7b25a, .3, 1);
+function smd(x,z,w,d,h,mt,rot=0){ const m = mesh(new THREE.BoxGeometry(w,h,d), mt, v(x,h/2,z)); m.rotation.y = rot; return m; }
+{
+  const rnd = mulberry32(5);
+  for (let i=0;i<46;i++){ const x=(rnd()-.5)*96, z=(rnd()-.5)*64; if (Math.abs(x)<16 && Math.abs(z)<16) continue;
+    const r = rnd()<.5 ? 0 : Math.PI/2;
+    if (rnd()<.55){ smd(x,z,1.6,.8,.45,blackPlastic,r); smd(x+(r?0:.7),z+(r?.7:0),.25,.8,.47,silver,r); smd(x-(r?0:.7),z-(r?.7:0),.25,.8,.47,silver,r); }
+    else smd(x,z,2,1.25,1,tan,r); }
+  // 电解电容
+  const cap = mesh(new THREE.CylinderGeometry(3,3,7,24), M(0x1d2f6b,.35,.2), v(-24,3.5,-26));
+  mesh(new THREE.CylinderGeometry(3.02,3.02,.5,24), silver, v(-24,7,-26));
+  // 电感
+  smd(28,-22,6,6,3.2,M(0x3c3f44,.7));
+  // 晶振
+  smd(30,22,5,2,1.4,silver);
+  // MCU
+  smd(-32,-24+10,7,7,1.2,blackPlastic);
+  // 排针
+  for (let i=0;i<8;i++){ smd(-46,14+i*2.54*.0+i*2.54,2.5,2.4,2.5,blackPlastic); mesh(new THREE.BoxGeometry(.6,7,.6), gold, v(-46,3.5,14+i*2.54)); }
+}
+
+/* ---------- 芯片 & 焊盘 ---------- */
+const SIDES = [0,1,2,3].map(s => { const a=s*Math.PI/2; return { a, dx:Math.cos(a), dz:Math.sin(a), tx:-Math.sin(a), tz:Math.cos(a) }; });
+function chipLabel(text, burnt){
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#1c1d20'; g.fillRect(0,0,256,256);
+  if (burnt){ const gr = g.createRadialGradient(160,150,5,160,150,90); gr.addColorStop(0,'#5a3418'); gr.addColorStop(.5,'#3a2414'); gr.addColorStop(1,'rgba(28,29,32,0)'); g.fillStyle = gr; g.fillRect(0,0,256,256); }
+  g.fillStyle = '#9aa0a8'; g.font = 'bold 40px Consolas'; g.fillText(text, 40, 120); g.font = '26px Consolas'; g.fillText('QFP40  2614', 40, 165);
+  g.beginPath(); g.arc(34,34,12,0,7); g.fillStyle='#2a2c30'; g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const pinMat = M(0xd9dde3, .25, 1);
+function buildChip(text, burnt){
+  const g = new THREE.Group();
+  const side = M(0x1c1d20, .55);
+  const top = M(0xffffff, .55, 0, { map:chipLabel(text, burnt) });
+  const body = mesh(new THREE.BoxGeometry(10,1.4,10), [side,side,top,side,side,side], v(0,.95,0), g);
+  for (const S of SIDES) for (let i=0;i<10;i++){ const o=i-4.5;
+    const parts = [[6.25,.08,1.0,.15],[5.75,.4,.15,.62],[5.3,.7,.8,.15]];
+    for (const [r,y,w,h] of parts){ const m = mesh(new THREE.BoxGeometry(w,h,.28), pinMat, v(S.dx*r+S.tx*o, y, S.dz*r+S.tz*o), g, false); m.rotation.y = -S.a; } }
+  g.userData.body = body;
+  scene.add(g);
+  return { g, body, state:'board', ox:0, oz:0, vx:0, vz:0, rot:0, vr:0, grabY:1.0, forced:false };
+}
+const pads = [];
+{
+  const padMat = M(0xc9935a, .35, .9);
+  for (const S of SIDES) for (let i=0;i<10;i++){ const o=i-4.5, x=S.dx*6.4+S.tx*o, z=S.dz*6.4+S.tz*o;
+    const pm = mesh(new THREE.BoxGeometry(2.0,.06,.55), padMat, v(x,.03,z), scene, false); pm.rotation.y = -S.a;
+    const bm = M(0xcfd4da, .3, 1);
+    const blob = mesh(new THREE.SphereGeometry(.5,14,8), bm, v(x,.06,z), scene, false); blob.rotation.y = -S.a;
+    const p = { x, z, S, blob, h:.12, sx:1, T:25 };
+    pads.push(p); }
+}
+function setBlob(p){ p.blob.scale.set(1.8*p.sx, Math.max(.02, 2*p.h), .5*p.sz||.5); }
+pads.forEach(p => { p.sz = 1; setBlob(p); });
+
+const oldChip = buildChip('TPS65', true);
+const newChip = buildChip('TPS65', false);
+newChip.state = 'tray'; // 理想弹簧平衡点为零；残差只是简化模型的数值结果
+
+/* ---------- 料盘 / 回收盒 / 工具架 ---------- */
+const DISCARD = v(-78,0,-14), FEEDER = v(-78,0,20), RACK_IRON = v(80,5,-26), RACK_FLUX = v(94,5,-26);
+function tray(p, color, label){
+  mesh(new THREE.BoxGeometry(24,14,24), M(color,.6), v(p.x,-7,p.z));
+  const rimM = M(0x0d1117,.5);
+  for (const [dx,dz,w,d] of [[0,-12,24,1.2],[0,12,24,1.2],[-12,0,1.2,24],[12,0,1.2,24]]) mesh(new THREE.BoxGeometry(w,2.4,d), rimM, v(p.x+dx,1.2,p.z+dz));
+  addLabel(label, v(p.x, 14, p.z), '#9fd8ff', .55);
+}
+// 工具架
+mesh(new THREE.BoxGeometry(30,10,12), M(0x2b3542,.5,.3), v(87,-9,-26));
+mesh(new THREE.BoxGeometry(4,22,4), M(0x2b3542,.5,.3), v(87,2,-32));
+mesh(new THREE.BoxGeometry(30,3,10), M(0x3a4756,.4,.4), v(87,12,-27));
+
+/* ---------- 文字标签 ---------- */
+function addLabel(text, pos, color='#cfe8ff', s=1){
+  const c = document.createElement('canvas'); c.width = 512; c.height = 112; const g = c.getContext('2d');
+  g.fillStyle = 'rgba(8,18,32,.82)'; g.strokeStyle = color; g.lineWidth = 4;
+  g.beginPath(); g.roundRect(4,4,504,104,20); g.fill(); g.stroke();
+  g.fillStyle = color; g.font = 'bold 46px Microsoft YaHei, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 58);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:t, transparent:true, depthWrite:false }));
+  sp.scale.set(48*s, 10.4*s, 1); sp.position.copy(pos); labels.push(sp); scene.add(sp); return sp;
+}
+tray(DISCARD, 0x5a2a2a, '回收盒');
+tray(FEEDER, 0x1f3f66, '新料盘');
+addLabel('换刀工具架', v(87, 22, -26), '#ffc48a', .55);
+
+/* ============================ 机械臂 ============================ */
+const white = M(0xe6ebf0, .35, .15), dark = M(0x262d36, .5, .4);
+class Arm {
+  constructor(name, base, accent, label, T){
+    this.name = name; this.L1 = 90; this.L2 = 90; this.H = 60; this.T = T; this.speed = 95;
+    this.root = new THREE.Group(); this.root.position.copy(base); scene.add(this.root);
+    const acc = M(accent, .35, .3, { emissive:accent, emissiveIntensity:.25 });
+    mesh(new THREE.CylinderGeometry(22,24,12,32), dark, v(0,6,0), this.root);
+    mesh(new THREE.CylinderGeometry(22.3,22.3,1.5,32), acc, v(0,11,0), this.root);
+    this.yaw = new THREE.Group(); this.yaw.position.y = 12; this.root.add(this.yaw);
+    mesh(new THREE.CylinderGeometry(15,17,this.H-12,28), white, v(0,(this.H-12)/2,0), this.yaw);
+    this.sh = new THREE.Group(); this.sh.position.y = this.H-12; this.yaw.add(this.sh);
+    const jz = (r,l,parent,m=dark) => { const j = mesh(new THREE.CylinderGeometry(r,r,l,28), m, null, parent); j.rotation.x = Math.PI/2; return j; };
+    jz(13,28,this.sh); jz(13.3,6,this.sh,acc);
+    mesh(new THREE.BoxGeometry(this.L1,15,16), white, v(this.L1/2,0,0), this.sh);
+    this.el = new THREE.Group(); this.el.position.x = this.L1; this.sh.add(this.el);
+    jz(10,22,this.el); jz(10.3,5,this.el,acc);
+    mesh(new THREE.BoxGeometry(this.L2,11,12), white, v(this.L2/2,0,0), this.el);
+    this.wr = new THREE.Group(); this.wr.position.x = this.L2; this.el.add(this.wr);
+    jz(7,16,this.wr);
+    this.tool = new THREE.Group(); this.wr.add(this.tool);
+    mesh(new THREE.CylinderGeometry(6,6,8,20), dark, v(0,-4,0), this.tool);
+    this.tip = v(0,40,0); this.home = v(0,40,0); this.circle = null; this.yawAngle = 0;
+    this.label = addLabel(label, v(base.x, 92, base.z), '#' + new THREE.Color(accent).getHexString(), .7);
+  }
+  solve(){
+    const b = this.root.position;
+    const wx = this.tip.x, wy = this.tip.y + this.T, wz = this.tip.z;
+    const dx = wx-b.x, dz = wz-b.z;
+    this.yawAngle = Math.atan2(-dz, dx);
+    let r = Math.hypot(dx,dz), h = wy-(b.y+this.H), d = Math.hypot(r,h);
+    const mx = this.L1+this.L2-.5; if (d>mx){ r*=mx/d; h*=mx/d; d=mx; }
+    const D = clamp((d*d-this.L1*this.L1-this.L2*this.L2)/(2*this.L1*this.L2), -1, 1);
+    const t2 = -Math.acos(D);
+    const t1 = Math.atan2(h,r) + Math.atan2(this.L2*Math.sin(-t2), this.L1+this.L2*Math.cos(t2));
+    this.yaw.rotation.y = this.yawAngle; this.sh.rotation.z = t1; this.el.rotation.z = t2; this.wr.rotation.z = -(t1+t2);
+  }
+}
+
+// Arm-A：镊子
+const A = new Arm('A', v(-122,-14,32), 0x38d6ff, 'Arm-A 镊子臂', 50);
+A.sep = 4; A.prongAngle = Math.PI/4;
+A.tw = new THREE.Group(); A.tool.add(A.tw);
+mesh(new THREE.CylinderGeometry(4,4.5,12,16), white, v(0,-14,0), A.tw);
+const prongM = M(0xc7ccd3, .2, 1);
+A.p1 = mesh(new THREE.BoxGeometry(1.1,30,1.0), prongM, v(0,-35,0), A.tw);
+A.p2 = mesh(new THREE.BoxGeometry(1.1,30,1.0), prongM, v(0,-35,0), A.tw);
+mesh(new THREE.BoxGeometry(3,3,3), M(0x38d6ff,.3,.2,{emissive:0x38d6ff,emissiveIntensity:.6}), v(0,-21,0), A.tw); // 力传感器
+A.home.set(-88,45,36); A.tip.copy(A.home);
+
+// Arm-B：烙铁 / 焊油笔（自动换刀）
+const B = new Arm('B', v(122,-14,32), 0xff9b3d, 'Arm-B 烙铁臂', 46);
+function ironGeo(parent){
+  const g = new THREE.Group(); parent.add(g);
+  mesh(new THREE.CylinderGeometry(5,5,22,20), M(0x2d3138,.6), v(0,-19,0), g);
+  mesh(new THREE.CylinderGeometry(5.3,5.3,2,20), M(0xff9b3d,.4), v(0,-12,0), g);
+  mesh(new THREE.CylinderGeometry(2,2,10,16), silver, v(0,-35,0), g);
+  const tipM = M(0x9a8f86,.35,.9,{ emissive:0xff4a10, emissiveIntensity:.0 });
+  const t = mesh(new THREE.CylinderGeometry(1.6,.25,6,16), tipM, v(0,-43,0), g);
+  g.userData.tipM = tipM; return g;
+}
+function fluxGeo(parent){
+  const g = new THREE.Group(); parent.add(g);
+  mesh(new THREE.CylinderGeometry(3.5,3.5,26,20), M(0xe8b04a,.15,0,{ transparent:true, opacity:.75 }), v(0,-21,0), g);
+  mesh(new THREE.CylinderGeometry(4,4,2,20), M(0xeeeeee,.4), v(0,-9,0), g);
+  mesh(new THREE.CylinderGeometry(1.2,.4,6,12), M(0x3aa0ff,.4), v(0,-37,0), g);
+  mesh(new THREE.CylinderGeometry(.3,.3,6,8), silver, v(0,-43,0), g);
+  return g;
+}
+B.iron = ironGeo(B.tool); B.flux = fluxGeo(B.tool); B.flux.visible = false; B.toolName = 'iron';
+const rackIron = ironGeo(scene); rackIron.position.set(RACK_IRON.x, RACK_IRON.y+46, RACK_IRON.z); rackIron.visible = false;
+const rackFlux = fluxGeo(scene); rackFlux.position.set(RACK_FLUX.x, RACK_FLUX.y+46, RACK_FLUX.z);
+B.setTool = name => { B.toolName = name; B.iron.visible = name==='iron'; B.flux.visible = name==='flux'; };
+B.home.set(88,45,36); B.tip.copy(B.home);
+
+// Arm-C：热风枪
+const C = new Arm('C', v(0,-14,-112), 0xb48cff, 'Arm-C 热风枪臂', 50);
+mesh(new THREE.CylinderGeometry(9,9,26,24), M(0x3b3f47,.5,.3), v(0,-21,0), C.tool);
+mesh(new THREE.CylinderGeometry(9.3,9.3,3,24), M(0xb48cff,.4,.2,{emissive:0xb48cff,emissiveIntensity:.3}), v(0,-12,0), C.tool);
+const nozzleM = M(0xa8b0ba,.3,.9,{ emissive:0xff5a1a, emissiveIntensity:0 });
+mesh(new THREE.CylinderGeometry(9,3.6,16,24,1,true), nozzleM, v(0,-42,0), C.tool);
+C.home.set(0,62,-72); C.tip.copy(C.home);
+const gun = { on:false, u:0, Tair:480 };
+
+/* ---------- 红外/RGB 双模相机 + 边缘节点 + 云 ---------- */
+mesh(new THREE.BoxGeometry(6,164,6), M(0x3a4552,.4,.6), v(78,68,-48));
+mesh(new THREE.BoxGeometry(108,5,5), M(0x3a4552,.4,.6), v(26,150,-48));
+const camHead = new THREE.Group(); camHead.position.set(-26,144,-48); scene.add(camHead);
+mesh(new THREE.BoxGeometry(18,14,22), M(0x1e242c,.4,.5), null, camHead);
+mesh(new THREE.CylinderGeometry(4.5,5,6,20), M(0x0c0f13,.2,.6), v(-4,0,13), camHead).rotation.x = Math.PI/2;
+mesh(new THREE.CylinderGeometry(4.5,5,6,20), M(0x3a1a10,.2,.6,{emissive:0xff3010,emissiveIntensity:.5}), v(5,0,13), camHead).rotation.x = Math.PI/2;
+camHead.lookAt(0,0,0);
+addLabel('RGB显微 + 红外热成像', v(-26,160,-48), '#3dffa0', .6);
+{ const pts = [], o = camHead.position; for (const [x,z] of [[-14,-14],[14,-14],[14,14],[-14,14]]) pts.push(o.clone(), v(x,0,z));
+  for (let i=0;i<4;i++){ const a=[[-14,-14],[14,-14],[14,14],[-14,14]][i], b=[[-14,-14],[14,-14],[14,14],[-14,14]][(i+1)%4]; pts.push(v(a[0],.2,a[1]), v(b[0],.2,b[1])); }
+  scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color:0x3dffa0, transparent:true, opacity:.22 }))); }
+
+const EDGE_POS = v(-120,0,-92), CLOUD_POS = v(-150,150,-170);
+mesh(new THREE.BoxGeometry(52,14,34), M(0x1a1f27,.4,.6), v(EDGE_POS.x,-7,EDGE_POS.z));
+const ledM = M(0x3dffa0,.3,0,{ emissive:0x3dffa0, emissiveIntensity:1.5 });
+for (let i=0;i<6;i++) mesh(new THREE.BoxGeometry(2,1.2,.6), ledM, v(EDGE_POS.x-15+i*5,-5,EDGE_POS.z+17.2), scene, false);
+addLabel('边缘计算节点', v(EDGE_POS.x, 12, EDGE_POS.z), '#38d6ff', .75);
+const cloudSprite = addLabel('☁ 云端 VLM + 器件知识库', CLOUD_POS, '#ff9b3d', 1.0);
+{ const dash = new THREE.LineDashedMaterial({ color:0xff9b3d, dashSize:4, gapSize:4, transparent:true, opacity:.5 });
+  const l1 = new THREE.Line(new THREE.BufferGeometry().setFromPoints([EDGE_POS.clone().setY(8), CLOUD_POS.clone().setY(CLOUD_POS.y-8)]), dash); l1.computeLineDistances(); scene.add(l1);
+  const dash2 = new THREE.LineDashedMaterial({ color:0x38d6ff, dashSize:3, gapSize:3, transparent:true, opacity:.45 });
+  const l2 = new THREE.Line(new THREE.BufferGeometry().setFromPoints([camHead.position, EDGE_POS.clone().setY(8)]), dash2); l2.computeLineDistances(); scene.add(l2); }
+
+// 数据包脉冲
+const pulses = [];
+const pulseGeo = new THREE.SphereGeometry(1.6, 10, 8);
+function pulse(from, to, color, dur=0.6){ const m = new THREE.Mesh(pulseGeo, new THREE.MeshBasicMaterial({ color })); scene.add(m); pulses.push({ m, from:from.clone(), to:to.clone(), t:0, dur }); }
+const P_CAM = camHead.position.clone(), P_EDGE = EDGE_POS.clone().setY(8), P_CLOUD = CLOUD_POS.clone().setY(CLOUD_POS.y-8);
+
+/* ============================ 粒子：热风 / 烟雾 ============================ */
+function makeParticles(n, size){
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n*3), 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n*3), 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size, vertexColors:true, transparent:true, opacity:.8, blending:THREE.AdditiveBlending, depthWrite:false }));
+  pts.frustumCulled = false; scene.add(pts);
+  const ps = []; for (let i=0;i<n;i++) ps.push({ p:v(0,-999,0), v:v(0,0,0), life:0, max:1, c:[1,1,1] });
+  return { pts, ps, next:0, acc:0 };
+}
+const air = makeParticles(700, 1.3), smoke = makeParticles(400, 2.6);
+function emit(sys, p, vel, life, c){ const q = sys.ps[sys.next]; sys.next = (sys.next+1) % sys.ps.length; q.p.copy(p); q.v.copy(vel); q.life = q.max = life; q.c = c; }
+function updateParticles(sys, dt, floor){
+  const pos = sys.pts.geometry.attributes.position.array, col = sys.pts.geometry.attributes.color.array;
+  sys.ps.forEach((q,i) => {
+    if (q.life > 0){ q.life -= dt; q.p.addScaledVector(q.v, dt);
+      if (floor && q.p.y < .5 && q.v.y < 0){ const r = Math.hypot(q.p.x - C.tip.x, q.p.z - C.tip.z) || 1; const sp = -q.v.y*.55;
+        q.v.set((q.p.x-C.tip.x)/r*sp, 4, (q.p.z-C.tip.z)/r*sp); q.p.y = .5; }
+      if (!floor){ q.v.y += 6*dt; q.v.x *= .99; } }
+    const k = q.life > 0 ? q.life/q.max : 0;
+    pos[i*3] = q.p.x; pos[i*3+1] = q.life>0 ? q.p.y : -999; pos[i*3+2] = q.p.z;
+    col[i*3] = q.c[0]*k; col[i*3+1] = q.c[1]*k; col[i*3+2] = q.c[2]*k;
+  });
+  sys.pts.geometry.attributes.position.needsUpdate = true; sys.pts.geometry.attributes.color.needsUpdate = true;
+}
+
+/* ============================ 焊油液滴 ============================ */
+const fluxDrops = [];
+const fluxGeoDrop = new THREE.SphereGeometry(.5, 12, 6);
+function addFlux(x,z){ const m = new THREE.Mesh(fluxGeoDrop, new THREE.MeshStandardMaterial({ color:0xe2a63c, roughness:.05, metalness:0, transparent:true, opacity:.6, emissive:0x5a3a00, emissiveIntensity:.3 }));
+  m.scale.set(1.5,.3,1.5); m.position.set(x,.75,z); scene.add(m); fluxDrops.push({ m, x, z, amt:1 }); }
+
+/* ============================ 热场仿真（二维热扩散） ============================ */
+const N = 80, X0 = -40;
+let TA = new Float32Array(N*N).fill(25), TB = new Float32Array(N*N);
+const GK = new Float32Array(N*N), GT = new Float32Array(N*N), IKk = new Float32Array(N*N), ITt = new Float32Array(N*N);
+function addGauss(K, TT, x, z, sig, k, Ts){
+  const R = Math.ceil(3*sig), ci = Math.round(x-X0-.5), cj = Math.round(z-X0-.5);
+  for (let j=Math.max(0,cj-R); j<=Math.min(N-1,cj+R); j++) for (let i=Math.max(0,ci-R); i<=Math.min(N-1,ci+R); i++){
+    const dx = X0+i+.5-x, dz = X0+j+.5-z, w = k*Math.exp(-(dx*dx+dz*dz)/(2*sig*sig)); K[j*N+i] += w; TT[j*N+i] += w*Ts; }
+}
+function buildSources(){
+  GK.fill(0); GT.fill(0); IKk.fill(0); ITt.fill(0);
+  const h = Math.max(1, C.tip.y);
+  addGauss(GK, GT, C.tip.x, C.tip.z, 11+.1*h, .2*Math.min(1.6, 30/(h+15)), gun.Tair);
+  if (B.toolName==='iron' && B.tip.y < 1.4) addGauss(IKk, ITt, B.tip.x, B.tip.z, .9, 8, 350);
+}
+let fan = false;
+function heatStep(dt){
+  const a = 3, hc = fan ? .35 : .06, u = gun.u;
+  for (let j=0;j<N;j++) for (let i=0;i<N;i++){ const id = j*N+i, t = TA[id];
+    const l = TA[i>0?id-1:id] + TA[i<N-1?id+1:id] + TA[j>0?id-N:id] + TA[j<N-1?id+N:id] - 4*t;
+    TB[id] = t + dt*(a*l - hc*(t-25) + u*(GT[id]-GK[id]*t) + ITt[id]-IKk[id]*t); }
+  const s = TA; TA = TB; TB = s;
+}
+function sampleT(x,z){
+  const fx = clamp(x-X0-.5, 0, N-1.001), fz = clamp(z-X0-.5, 0, N-1.001), i = Math.floor(fx), j = Math.floor(fz), u = fx-i, w = fz-j;
+  return TA[j*N+i]*(1-u)*(1-w) + TA[j*N+i+1]*u*(1-w) + TA[(j+1)*N+i]*(1-u)*w + TA[(j+1)*N+i+1]*u*w;
+}
+function regionMax(){ let m = 0; for (let j=29;j<=50;j++) for (let i=29;i<=50;i++) m = Math.max(m, TA[j*N+i]); return m; }
+
+/* ============================ 控制器 & 状态 ============================ */
+let mode = 'edge';
+let simTime = 0, Tmax = 25, padMin = 25, padAvg = 25, peakT = 25, overheat = false, molten = false;
+// 初始静止热场的1秒历史，防止启动时云端延迟读取到仅5ms旧的样本。
+const hist = Array.from({length:201},(_,i)=>[(i-200)*.005,25,25]); // [t, Tmax, padMin]
+const thist = [];     // 曲线
+const fhist = [];     // 力/位移
+const ctrl = { Tset:250, u:0, last:-1, lat:.004, age:.005 };
+let cloudCalls = 0, phaseIdx = -1, running = false, finished = false, t0 = 0, uplinkBytes = 0;
+let controlUpdates = 0, latencySum = 0, feedbackAgeMin = Infinity, feedbackAgeMax = 0, overheatSeconds = 0, result = null, simulationError = null;
+const telemetry = [], events = [], phaseTimes = [];
+let probe = null, lastTelemetry = -1;
+function delayedSample(d){ const tt=simTime-d;for(let i=hist.length-1;i>=0;i--)if(hist[i][0]<=tt+1e-9)return hist[i];return hist.length?hist[0]:[0,25,25]; }
+function delayed(k,d){ return delayedSample(d)[k]; }
+function controlStep(){
+  const edge = mode==='edge', period = edge ? .005 : .5;
+  if (simTime - ctrl.last >= period - 1e-8){ ctrl.last = simTime;
+    ctrl.lat = edge ? .003 + controlRandom()*.0015 : .35 + controlRandom()*.5;
+    const feedback=delayedSample(ctrl.lat), m=feedback[1], pm=feedback[2]; ctrl.age=simTime-feedback[0];
+    // 双目标：焦点最低温升到 238°C，同时本体最高温不超过 Tset
+    ctrl.u = clamp(Math.min((238 - pm)/10, (ctrl.Tset - m)/8), 0, 1);
+    if (running && !finished){ controlUpdates++; latencySum += ctrl.age;feedbackAgeMin=Math.min(feedbackAgeMin,ctrl.age);feedbackAgeMax=Math.max(feedbackAgeMax,ctrl.age); }
+  }
+  gun.u = gun.on ? ctrl.u : 0;
+}
+const meltDetected = () => delayed(2, mode==='edge' ? .005 : .6) >= 217;
+
+/* ============================ 任务调度（仿真时间驱动） ============================ */
+const tasks = [];
+const addTask = fn => new Promise(res => tasks.push({ fn, res }));
+const wait = s => { let t = 0; return addTask(dt => (t += dt) >= s); };
+const waitUntil = c => addTask(() => c());
+function go(arm, p, dur){
+  if(arm.moving) throw new Error(`Arm-${arm.name} 发生重叠运动任务`);
+  arm.moving=true;
+  const s = arm.tip.clone(); dur = dur ?? Math.max(.35, s.distanceTo(p)/arm.speed); let t = 0;
+  return addTask(dt => { t += dt; arm.tip.lerpVectors(s, p, ease(Math.min(1, t/dur))); if(t>=dur-1e-9){arm.moving=false;return true;} return false; });
+}
+async function travel(arm, p, safe=32){
+  const s = arm.tip.clone(), sy = Math.max(safe, p.y, s.y);
+  if (s.y < sy-.1) await go(arm, v(s.x, sy, s.z));
+  await go(arm, v(p.x, sy, p.z));
+  if (Math.abs(p.y-sy) > .1) await go(arm, p);
+}
+function tween(obj, k, to, dur){ const s = obj[k]; let t = 0; return addTask(dt => { t += dt; obj[k] = s + (to-s)*ease(Math.min(1, t/dur)); return t >= dur; }); }
+
+/* ============================ UI ============================ */
+const STEPS = ['云端诊断','热风预热','熔点识别','镊子触探','拆除芯片','烙铁平焊盘','贴装新片','涂焊油','热风回流','冷却检测'];
+$('steps').innerHTML = STEPS.map((s,i) => `<div id="st${i}">${i+1}. ${s}</div>`).join('');
+function setStep(i){ phaseIdx = i; phaseTimes.push({step:i, name:STEPS[i] || '完成', t:simTime-t0}); STEPS.forEach((_,k) => { const e = $('st'+k); e.className = k<i ? 'done' : k===i ? 'active' : ''; }); }
+function caption(t){ $('caption').textContent = t; }
+const TAGS = { cloud:'云端', edge:'边缘', dev:'端侧', warn:'告警', ok:'完成' };
+function log(tag, msg){
+  const d = document.createElement('div'); const ts = (simTime - t0).toFixed(1).padStart(5, ' ');
+  d.innerHTML = `<span style="color:#5d738a;font-family:Consolas">${ts}s</span> <span class="tag t-${tag}">${TAGS[tag]}</span>${msg}`;
+  $('log').appendChild(d); while ($('log').children.length > 40) $('log').firstChild.remove();
+  events.push({t:simTime-t0, tag, message:msg.replace(/<[^>]+>/g,'')});
+}
+let camGoalPos = v(220,230,310), camGoalTgt = v(0,40,0); const camTgt = v(0,40,0);
+function shot(p, t){ camGoalPos.set(...p); camGoalTgt.set(...t); }
+
+/* ============================ 演示流程 ============================ */
+let cloudFeed = null;
+async function run(){
+  if (running) return;
+  running = true; t0 = simTime; $('btnStart').disabled = true; $('selMode').disabled = true;
+  try { await runSequence(); } catch(e){
+    simulationError = String(e.message || e); gun.on = false; C.circle = null; finished = true;
+    log('warn', simulationError); caption('演示中止：' + simulationError); window.__errors.push(simulationError);
+  }
+}
+async function runSequence(){
+  // 0 云端诊断
+  setStep(0); caption('云端 VLM 诊断故障器件 · 检索器件手册 · 生成返修 SOP'); shot([220,230,310],[0,40,0]);
+  log('dev', 'RGB 显微相机采集整板 4K 关键帧');
+  await wait(.8);
+  log('edge', 'ROI 裁剪 + 压缩：仅上传 1 帧 380 KB（原始视频流留在边缘局域网）');
+  pulse(P_CAM, P_EDGE, 0x38d6ff, .5); await wait(.5); pulse(P_EDGE, P_CLOUD, 0xff9b3d, .8); uplinkBytes += 380e3; cloudCalls++;
+  await wait(1.0);
+  log('cloud', '【流程示意】VLM 定位故障器件 <b>U3</b>（通用 QFP-40），规划更换');
+  await wait(1.0);
+  log('cloud', '【检索示意】本场景参数：液相线 <b>217°C</b> · 过热告警阈值 <b>260°C</b>（非真实器件手册）');
+  await wait(.9);
+  log('cloud', '生成返修 SOP（9 步）+ 温度曲线参数 → 下发边缘节点');
+  pulse(P_CLOUD, P_EDGE, 0xff9b3d, .8); await wait(.9);
+  log('edge', mode==='edge' ? 'SOP 已接收：本地 200Hz 热场闭环 + 三臂调度接管执行' : '【对比模式】相同热场 / 控制律，云端反馈 2Hz，反馈数据龄期 350–850ms');
+
+  // 1 热风预热
+  setStep(1); caption('Arm-C 热风枪加热 U3 · 红外闭环控温（目标 252°C）'); shot([62,58,82],[0,2,0]);
+  await travel(C, v(3,12,0), 40);
+  gun.on = true; ctrl.Tset = 252; C.circle = { c:v(0,12,0), r:3, w:1.8, t:0 };
+  log('dev', 'Arm-C 热风枪开启：风温 480°C，螺旋轨迹均匀加热');
+
+  // 2 熔点识别
+  setStep(2); caption('红外视觉实时监测 40 个焊点温度 · 识别熔点');
+  shot([68,28,60],[0,1,0]);
+  await waitUntil(meltDetected);
+  log(mode==='edge'?'edge':'cloud', `延迟反馈中 40 个焊点越过 217°C，当前最低 <b>${padMin.toFixed(1)}°C</b>；熔融判定反馈龄期 ${mode==='edge'?'5':'600'} ms`);
+  caption('✓ 识别到焊锡熔点 217°C'); await wait(.8);
+
+  // 3 镊子触探
+  setStep(3); caption('Arm-A 镊子轻触芯片 · 力传感检测"回弹"确认焊锡完全熔融');
+  C.circle = null; go(C, v(4,24,-2), .8);
+  log('dev','热风枪升高并侧移，保持焊点熔融；镊子接触为等效耦合模型');
+  shot([-34,26,40],[-2,1.5,0]);
+  A.sep = 2.2;
+  await travel(A, v(-3,4,0), 34); await go(A, v(-3,1.68,0), .6);
+  if (!molten) throw new Error('触探前焊点未全部熔融，停止拆除');
+  probe = {peakDisplacement:0, peakForce:0, zeroCrossings:0, released:false, previous:0, liquid:true, returnDisplacement:null};
+  oldChip.forced = true; oldChip.pushX = A.tip.x;
+  await go(A, v(-2.2,1.68,0), .7);
+  log('dev', `等效弹簧触探：位移 ${oldChip.ox.toFixed(2)} mm，模型反力 ${(150*oldChip.ox).toFixed(0)} mN`);
+  await wait(.3);
+  oldChip.forced = false; probe.released = true; await go(A, v(-3,6,0), .25);
+  await wait(1.3);
+  probe.returnDisplacement = Math.abs(oldChip.ox);
+  if (!probe.liquid || probe.zeroCrossings < 1 || probe.returnDisplacement > .15) throw new Error('回弹或熔融条件未满足，停止拆除');
+  log('edge', `模型回弹：过零 ${probe.zeroCrossings} 次，释放后位移 ${probe.returnDisplacement.toFixed(3)} mm；熔融条件保持，允许拆除`);
+
+  // 4 拆除芯片
+  setStep(4); caption('Arm-A 对角夹持 · 拆除旧芯片放入回收盒');
+  shot([-46,46,62],[-10,4,0]);
+  await tween(A, 'sep', 20, .3);
+  await go(A, v(0,6,0), .5); await go(A, v(0,1.0,0), .5);
+  await tween(A, 'sep', 15.3, .3);
+  oldChip.state = 'held'; oldChip.holder = A;
+  log('dev', '微力控夹持 0.6 N（对角夹持避开引脚）');
+  await go(A, v(0,10,0), .5);
+  exposePads();
+  gun.on = false; travel(C, C.home, 62);
+  log('edge', '芯片已拆离，焊盘残锡凸起检测：高度 0.3–0.9 mm，不平整');
+  shot([-60,70,85],[-35,4,0]);
+  await travel(A, v(DISCARD.x,1.0,DISCARD.z), 34);
+  await tween(A, 'sep', 20, .3); oldChip.state = 'tray';
+  await go(A, v(DISCARD.x,30,DISCARD.z)); travel(A, A.home);
+
+  // 5 烙铁平整焊盘
+  setStep(5); caption('Arm-B 烙铁拖焊 · 刮平焊盘残锡'); shot([42,34,46],[0,0,0]);
+  log('dev', 'Arm-B 烙铁 350°C 就位');
+  for (let s=0; s<4; s++){ const S = SIDES[s];
+    const p0 = v(S.dx*6.4+S.tx*-5.6, .3, S.dz*6.4+S.tz*-5.6), p1 = v(S.dx*6.4+S.tx*5.6, .3, S.dz*6.4+S.tz*5.6);
+    if (s===0) await travel(B, v(p0.x,4,p0.z), 34); else await go(B, v(p0.x,4,p0.z), .5);
+    const rowPads = pads.slice(s*10,(s+1)*10);
+    await go(B, p0, .35); await go(B, p1, 2.0);
+    let passes=1;
+    while(Math.max(...rowPads.map(p=>p.h))>.1 && passes<4){
+      await go(B,passes%2?p0:p1,2.0); passes++;
+    }
+    await go(B,v(B.tip.x,4,B.tip.z),.3);
+    const residual=Math.max(...rowPads.map(p=>p.h));
+    log('edge', `焊盘第 ${s+1}/4 边完成 ${passes} 次整形扫描，残锡最大 ${residual.toFixed(3)} mm`);
+    if(residual>.1) throw new Error('残锡整形未达到模型阈值 0.1mm，停止贴装'); }
+  travel(B, B.home);
+  await wait(.4);
+
+  // 6 贴装新芯片
+  setStep(6); caption('Arm-A 从料盘夹取新芯片 · 视觉对位贴装'); shot([-64,62,80],[-34,4,8]);
+  A.sep = 20;
+  await travel(A, v(FEEDER.x,1.0,FEEDER.z), 34);
+  await tween(A, 'sep', 15.3, .3); newChip.state = 'held'; newChip.holder = A;
+  await go(A, v(FEEDER.x,30,FEEDER.z));
+  shot([-40,40,56],[-6,3,0]);
+  newChip.rotTarget = .05;
+  await travel(A, v(.5,1.0,-.4), 34);
+  newChip.state = 'board'; newChip.ox = .5; newChip.oz = -.4; newChip.rot = .05; newChip.vx = newChip.vz = newChip.vr = 0;
+  await tween(A, 'sep', 20, .3);
+  log('edge', '视觉对位：残差 0.64 mm / 2.9°（回流时由表面张力自对中修正）');
+  await go(A, v(.5,30,-.4)); travel(A, A.home);
+
+  // 7 涂焊油
+  setStep(7); caption('Arm-B 自动换刀：烙铁 → 焊油笔 · 沿引脚涂覆助焊剂'); shot([70,48,52],[80,6,-20]);
+  await travel(B, RACK_IRON, 34); B.setTool(null); rackIron.visible = true; await go(B, v(RACK_IRON.x,30,RACK_IRON.z));
+  await travel(B, RACK_FLUX, 30); B.setTool('flux'); rackFlux.visible = false; await go(B, v(RACK_FLUX.x,30,RACK_FLUX.z));
+  log('dev', '换刀完成：焊油笔（免清洗松香型助焊剂）');
+  shot([36,36,46],[0,1,0]);
+  for (let s=0; s<4; s++){ const S = SIDES[s];
+    const p0 = v(S.dx*6.2+S.tx*-5, 1.3, S.dz*6.2+S.tz*-5), p1 = v(S.dx*6.2+S.tx*5, 1.3, S.dz*6.2+S.tz*5);
+    if (s===0) await travel(B, v(p0.x,5,p0.z), 32); else await go(B, v(p0.x,5,p0.z), .5);
+    await go(B, p0, .3); B.dispensing = true; await go(B, p1, 1.4); B.dispensing = false; await go(B, v(p1.x,5,p1.z), .3); }
+  const covered = pads.filter(p => fluxDrops.some(f=>Math.hypot(f.x-p.x,f.z-p.z)<1.5)).length;
+  log('edge', `助焊剂轨迹覆盖：${covered}/40 个焊点（按液滴中心距 < 1.5mm 统计）`);
+  shot([70,48,52],[80,6,-20]);
+  await travel(B, RACK_FLUX, 32); B.setTool(null); rackFlux.visible = true; await go(B, v(RACK_FLUX.x,30,RACK_FLUX.z));
+  await travel(B, RACK_IRON, 30); B.setTool('iron'); rackIron.visible = false; await go(B, v(RACK_IRON.x,30,RACK_IRON.z));
+  travel(B, B.home);
+
+  // 8 热风回流
+  setStep(8); caption('Arm-C 热风回流焊接 · 表面张力驱动芯片自对中'); shot([46,40,58],[0,2,0]);
+  await travel(C, v(3,12,0), 40);
+  gun.on = true; ctrl.Tset = 250; C.circle = { c:v(0,12,0), r:3, w:1.8, t:0 };
+  log('dev', 'Arm-C 热风回流开启');
+  await waitUntil(meltDetected);
+  log('edge', `焊点熔融（最低 ${padMin.toFixed(1)}°C），芯片开始自对中…`);
+  shot([-30,24,42],[0,1,0]);
+  await wait(2.6);
+  const err = Math.hypot(newChip.ox, newChip.oz);
+  log('ok', `理想弹簧模型回流末端残差 <b>${(err*1000).toFixed(1)} µm</b>（非精度预测），角度 ${(Math.abs(newChip.rot)*57.3).toFixed(3)}°`);
+  gun.on = false; C.circle = null; travel(C, C.home, 62);
+
+  // 9 冷却检测
+  setStep(9); caption('冷却固化 · AOI 自动光学检测'); shot([0,110,140],[0,0,0]);
+  fan = true; log('dev', '冷却风扇开启');
+  await waitUntil(() => Tmax < 110); fan = false;
+  log('edge', `几何检查：位置偏差 ${(Math.hypot(newChip.ox,newChip.oz)*1000).toFixed(2)} µm，焊点已冷却；AOI 仅作流程示意，未模拟虚焊/连锡/电气质量`);
+  pulse(P_EDGE, P_CLOUD, 0xff9b3d, .8); cloudCalls++; uplinkBytes += 120e3;
+  log('cloud', '【归档示意】汇总返修轨迹与温度曲线，可导出本次仿真数据');
+  finish(Math.hypot(newChip.ox,newChip.oz));
+}
+function finish(err){
+  finished = true; setStep(10); caption(overheat ? '⚠ 仿真流程完成 · 发生温度阈值超限' : '✓ 仿真流程完成 · 未超过温度阈值');
+  const dur = simTime - t0, upl = uplinkBytes/1e6, raw = dur*52/8;
+  result = {version:2, mode, seed, durationS:dur, peakTemperatureC:peakT, overheat, overheatSeconds,
+    peakMeasurement:'Maximum within central 22x22mm ROI while a chip is on the board; bare-pad iron heating excluded',
+    finalTemperatureC:Tmax, finalPadMinC:padMin, finalOffsetUm:err*1000, finalAngleDeg:Math.abs(newChip.rot)*180/Math.PI,
+    controlUpdates, effectiveControlHz:controlUpdates/dur, meanFeedbackAgeMs:latencySum/controlUpdates*1000,
+    configuredDelayMs:mode==='edge'?[3,4.5]:[350,850], actualFeedbackAgeRangeMs:[feedbackAgeMin*1000,feedbackAgeMax*1000], controllerPeriodMs:mode==='edge'?5:500,
+    supervisoryMessages:cloudCalls, estimatedCloudControlRequests:mode==='cloud'?controlUpdates:0,
+    estimatedUplinkMB:mode==='edge'?upl:raw, rawStreamAssumptionMbps:52,
+    maxResidualSolderMm:Math.max(...pads.map(p=>p.h)), fluxCoveredPads:pads.filter(p=>fluxDrops.some(f=>Math.hypot(f.x-p.x,f.z-p.z)<1.5)).length,
+    probe, phaseTimes, model:'80x80 2D diffusion; ideal spring-damper alignment; VLM/RAG/AOI are scripted placeholders; stream traffic estimated, not measured',
+    events, telemetry};
+  $('summary').innerHTML = `<h2 style="color:${overheat?'var(--warn)':'var(--ok)'}">${overheat?'⚠ 仿真：温度阈值超限':'✓ 仿真：流程完成'}</h2>
+  <div class="row">控制架构：<b>${mode==='edge'?'云边协同（边缘 200Hz 闭环）':'纯云端控制'}</b></div>
+  <div>总耗时：<b>${dur.toFixed(2)} s</b>　芯片在位峰值：<b style="color:${peakT>260?'var(--warn)':'var(--ok)'}">${peakT.toFixed(2)}°C</b>（阈值 260°C）</div>
+  <div>阈值超限累计：<b>${overheatSeconds.toFixed(3)} s</b>　控制更新：<b>${controlUpdates} 次</b></div>
+  <div>延迟设定：<b>${mode==='edge'?'3–4.5 ms':'350–850 ms'}</b>；采样平均龄期 ${result.meanFeedbackAgeMs.toFixed(1)} ms</div>
+  <div>上行流量估算：<b>${(mode==='edge'?upl:raw).toFixed(2)} MB</b>（原始流假设 52 Mbps；非实测）</div>
+  <div>高层消息 ${cloudCalls} 条；云端闭环请求 ${mode==='edge'?0:controlUpdates} 次</div>
+  <div style="font-size:12px;color:#98aec4">热场与理想弹簧模型计算；几何残差 ${(err*1000).toFixed(2)} µm 不代表设备精度。未验证焊接电气质量。</div>
+  <div style="margin-top:10px;text-align:right"><button onclick="document.getElementById('btnReset').click()">↺ 再来一次</button> <button onclick="this.closest('#summary').classList.add('hidden')">关闭</button></div>`;
+  $('summary').classList.remove('hidden');
+  shot([190,200,270],[0,35,0]); orbitEnd = true;
+}
+let orbitEnd = false;
+
+/* ============================ 焊盘 & 芯片更新 ============================ */
+function exposePads(){ const rnd = mulberry32(3); pads.forEach(p => { p.h = .3 + rnd()*.55; p.sx = .5 + rnd()*.5; p.sz = .7 + rnd()*.6;
+  p.blob.material.color.set(0x9aa1a8); p.blob.material.roughness = .75; setBlob(p); }); }
+function updateChip(ch, dt){
+  if (ch.state === 'held'){ const t = ch.holder.tip; ch.g.position.set(t.x, t.y-ch.grabY, t.z);
+    if (ch.rotTarget !== undefined) ch.rot += (ch.rotTarget - ch.rot)*Math.min(1, dt*2);
+    ch.g.rotation.y = ch.rot; return; }
+  if (ch.state === 'board'){
+    if (ch.forced){ ch.ox = clamp(A.tip.x - ch.pushX, 0, 1.2); ch.vx = 0; }
+    else if (molten){ const ks = 150, c = 5, n = 4, h = dt/n;
+      for (let i=0;i<n;i++){ ch.vx += (-ks*(ch.ox-(ch.eqx||0)) - c*ch.vx)*h; ch.vz += (-ks*(ch.oz-(ch.eqz||0)) - c*ch.vz)*h; ch.vr += (-ks*ch.rot - c*ch.vr)*h;
+        ch.ox += ch.vx*h; ch.oz += ch.vz*h; ch.rot += ch.vr*h; } }
+    else { ch.vx = ch.vz = ch.vr = 0; }
+    ch.g.position.set(ch.ox, 0, ch.oz); ch.g.rotation.y = ch.rot;
+    if (ch === newChip && Tmax > 260 && !ch.burnt){ ch.burnt = true; }
+  }
+}
+
+/* ============================ 画面：红外 / 曲线 / 指标 ============================ */
+const LUT = (() => { const st = [[0,0,0,24],[.15,40,0,110],[.35,170,0,150],[.55,240,70,30],[.75,255,165,0],[.9,255,232,90],[1,255,255,255]]; const l = new Uint8Array(256*3);
+  for (let i=0;i<256;i++){ const t = i/255; let k = 0; while (k < st.length-2 && t > st[k+1][0]) k++; const a = st[k], b = st[k+1], f = (t-a[0])/(b[0]-a[0]);
+    for (let c=0;c<3;c++) l[i*3+c] = a[c+1] + (b[c+1]-a[c+1])*f; } return l; })();
+const tToIdx = T => clamp(Math.round((T-20)/300*255), 0, 255);
+const irC = $('ir').getContext('2d'), off = document.createElement('canvas'); off.width = off.height = N; const offC = off.getContext('2d'), offImg = offC.createImageData(N, N);
+// 板面热辉光
+const glowC = document.createElement('canvas'); glowC.width = glowC.height = N; const glowCtx = glowC.getContext('2d'), glowImg = glowCtx.createImageData(N, N);
+const glowTex = new THREE.CanvasTexture(glowC);
+const glow = new THREE.Mesh(new THREE.PlaneGeometry(80,80), new THREE.MeshBasicMaterial({ map:glowTex, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false }));
+glow.rotation.x = -Math.PI/2; glow.position.y = .14; scene.add(glow);
+
+function drawIR(){
+  for (let i=0;i<N*N;i++){ const T = TA[i], k = tToIdx(T)*3; offImg.data[i*4] = LUT[k]; offImg.data[i*4+1] = LUT[k+1]; offImg.data[i*4+2] = LUT[k+2]; offImg.data[i*4+3] = 255;
+    const a = clamp((T-70)/230, 0, 1); glowImg.data[i*4] = 255*a; glowImg.data[i*4+1] = 110*a*a; glowImg.data[i*4+2] = 20*a*a; glowImg.data[i*4+3] = 255; }
+  offC.putImageData(offImg, 0, 0); glowCtx.putImageData(glowImg, 0, 0); glowTex.needsUpdate = true;
+  const W = 310, s = W/80, X = x => (x+40)*s;
+  irC.imageSmoothingEnabled = true; irC.drawImage(off, 0, 0, W, W);
+  // 芯片轮廓
+  const ch = oldChip.state==='board' ? oldChip : newChip.state==='board' ? newChip : null;
+  if (ch){ irC.save(); irC.translate(X(ch.ox), X(ch.oz)); irC.rotate(-ch.rot); irC.strokeStyle = (Tmax>260) ? '#ff4d5e' : 'rgba(255,255,255,.7)'; irC.lineWidth = 1.5; irC.strokeRect(-5*s,-5*s,10*s,10*s); irC.restore(); }
+  pads.forEach(p => { irC.fillStyle = p.T >= 217 ? '#3dffa0' : 'rgba(200,220,255,.35)'; irC.fillRect(X(p.x)-2, X(p.z)-2, 4, 4); });
+  if (gun.on){ irC.strokeStyle = 'rgba(180,140,255,.9)'; irC.setLineDash([4,3]); irC.beginPath(); irC.arc(X(C.tip.x), X(C.tip.z), 4*s, 0, 7); irC.stroke(); irC.setLineDash([]); }
+  // 文本
+  irC.fillStyle = 'rgba(0,0,0,.55)'; irC.fillRect(0,0,W,22); irC.fillRect(0,W-22,W,22);
+  irC.font = '12px Consolas'; irC.fillStyle = '#fff';
+  irC.fillText(`MAX ${Tmax.toFixed(1)}°C   PAD-MIN ${padMin.toFixed(1)}°C`, 6, 15);
+  const meltN = pads.filter(p => p.T >= 217).length;
+  irC.fillStyle = meltN===40 ? '#3dffa0' : '#ffd36b'; irC.fillText(`熔融焊点 ${meltN}/40`, 6, W-7);
+  irC.fillStyle = mode==='edge' ? '#38d6ff' : '#ff4d5e'; irC.fillText(mode==='edge' ? 'EDGE 200Hz' : 'CLOUD 2Hz', W-86, W-7);
+  if (Tmax > 260 && (oldChip.state==='board' || newChip.state==='board')){ irC.fillStyle = '#ff4d5e'; irC.font = 'bold 16px Microsoft YaHei'; irC.fillText('⚠ 超过器件耐温 260°C', 70, 50); }
+  // 色标
+  for (let i=0;i<120;i++){ const k = tToIdx(20+300*(1-i/120))*3; irC.fillStyle = `rgb(${LUT[k]},${LUT[k+1]},${LUT[k+2]})`; irC.fillRect(W-10, 30+i, 6, 1); }
+}
+function drawTChart(){
+  const c = $('tchart').getContext('2d'), W = 310, H = 120; c.clearRect(0,0,W,H);
+  const Y = T => H - (T-20)/300*H, span = 40, tn = simTime, X = t => W - (tn-t)/span*W;
+  c.font = '10px Consolas';
+  for (const [T,col] of [[217,'#ffd36b'],[260,'#ff4d5e']]){ c.strokeStyle = col; c.setLineDash([4,4]); c.beginPath(); c.moveTo(0,Y(T)); c.lineTo(W,Y(T)); c.stroke(); c.setLineDash([]); c.fillStyle = col; c.fillText(T+'°C', 2, Y(T)-2); }
+  const line = (k, col, f=x=>x) => { c.strokeStyle = col; c.lineWidth = 1.6; c.beginPath(); thist.forEach((h,i) => { const x = X(h[0]), y = Y(f(h[k])); i ? c.lineTo(x,y) : c.moveTo(x,y); }); c.stroke(); };
+  line(3, 'rgba(61,255,160,.55)', u => 20+u*80); line(2, '#38d6ff'); line(1, '#ff7a3d');
+}
+function drawFChart(){
+  const c = $('fchart').getContext('2d'), W = 310, H = 80; c.clearRect(0,0,W,H);
+  const span = 6, X = t => W - (simTime-t)/span*W;
+  c.strokeStyle = '#233246'; c.beginPath(); c.moveTo(0,H/2); c.lineTo(W,H/2); c.stroke();
+  c.lineWidth = 1.6; c.strokeStyle = '#38d6ff'; c.beginPath(); fhist.forEach((h,i) => { const x = X(h[0]), y = H/2 - h[1]*30; i ? c.lineTo(x,y) : c.moveTo(x,y); }); c.stroke();
+  c.strokeStyle = '#ffb44d'; c.beginPath(); fhist.forEach((h,i) => { const x = X(h[0]), y = H/2 - h[2]/4; i ? c.lineTo(x,y) : c.moveTo(x,y); }); c.stroke();
+  c.font = '10px Consolas'; c.fillStyle = '#38d6ff'; c.fillText('位移 mm', 4, 11); c.fillStyle = '#ffb44d'; c.fillText('力 mN', 60, 11);
+}
+function drawMetrics(){
+  const edge = mode==='edge';
+  const rows = [
+    ['控制架构', edge ? '<span style="color:var(--ok)">云边协同</span>' : '<span style="color:var(--warn)">纯云端</span>'],
+    ['控制周期 / 实际采样龄期', `${edge?'5':'500'} ms / ${(ctrl.age*1000).toFixed(1)} ms`],
+    ['控制更新累计', `${controlUpdates} 次`],
+    ['热风枪功率', gun.on ? (gun.u*100).toFixed(0)+'%' : 'OFF'],
+    ['当前热区 / 芯片在位峰值', `${Tmax.toFixed(1)} / <span style="color:${peakT>260?'var(--warn)':'#fff'}">${peakT.toFixed(1)}°C</span>`],
+    ['焊料状态', molten ? '<span style="color:var(--ok)">液态 (熔融)</span>' : '固态'],
+    ['上行数据估算', edge ? (uplinkBytes/1e6).toFixed(2)+' MB（消息）' : ((simTime-t0)*52/8).toFixed(1)+' MB（52 Mbps 假设）'],
+    ['高层消息 / 云闭环请求', cloudCalls + ' / ' + (edge?0:controlUpdates)],
+  ];
+  $('metrics').innerHTML = '<h3>云边协同运行指标</h3>' + rows.map(r => `<div class="row"><span>${r[0]}</span><span class="v">${r[1]}</span></div>`).join('');
+}
+
+/* ============================ 主循环 ============================ */
+let speed = 1, last = performance.now(), frame = 0, renderFrame = 0, accumulator = 0, overheatLogged = false, pulseAcc = 0;
+const FF = query.has('ff') ? clamp(Number(query.get('ff')) || 4,1,100) : 0;
+const TEST = query.has('test');
+function renderFrameNow(rdt=.016){
+  renderFrame++;
+  if (renderFrame % 2 === 0) drawIR();
+  drawTChart(); drawFChart(); if (renderFrame % 4 === 0) drawMetrics();
+  if ($('chkAuto').checked){ const k = 1-Math.exp(-rdt*2.5);
+    if (orbitEnd){ const a = simTime*.12; camGoalPos.set(Math.sin(a)*310,200,Math.cos(a)*310); }
+    camera.position.lerp(camGoalPos,k); camTgt.lerp(camGoalTgt,k);
+  }
+  camera.lookAt(camTgt);
+  const closeup = camera.position.distanceTo(camTgt) < 160;
+  labels.forEach(sp=>sp.visible = !closeup);
+  renderer.render(scene,camera);
+}
+async function advance(seconds){
+  accumulator += seconds;
+  while(accumulator >= FIXED_DT-1e-9 && !finished){
+    accumulator -= FIXED_DT;
+    simStep(FIXED_DT,FIXED_DT);
+    // 当前调度链最深为 runSequence -> travel -> go；固定排空四层微任务，
+    // 避免 rAF / 测试批次边界改变下一项任务开始的模拟时刻。
+    for(let i=0;i<4;i++) await Promise.resolve();
+  }
+}
+async function tick(now){
+  const rdt = Math.min(.1, Math.max(0,(now-last)/1000)); last=now;
+  if (!TEST && running && !finished){
+    const stop = Number(query.get('stop') || Infinity);
+    await advance(Math.max(0,Math.min(rdt*speed*(FF||1),stop-simTime)));
+  }
+  if(!TEST) renderFrameNow(rdt);
+  requestAnimationFrame(tick);
+}
+function simStep(rdt, dt){
+  frame++; simTime += dt;
+
+  // 任务
+  for (let i=tasks.length-1;i>=0;i--){ if (tasks[i].fn(dt)){ const t = tasks[i]; tasks.splice(i,1); t.res(); } }
+  // 圆周加热轨迹
+  if (C.circle){ C.circle.t += dt; const a = C.circle.t*C.circle.w; C.tip.set(C.circle.c.x + C.circle.r*Math.cos(a), C.circle.c.y, C.circle.c.z + C.circle.r*Math.sin(a)); }
+  for (const arm of [A,B,C]) arm.solve();
+  // 镊子
+  A.tw.rotation.y = A.prongAngle - A.yawAngle; A.p1.position.z = A.sep/2; A.p2.position.z = -A.sep/2;
+
+  // 热场（5 ms 子步长 = 200 Hz 边缘控制）
+  buildSources();
+  {
+    controlStep(); heatStep(dt);
+    Tmax = regionMax(); let mn = 999, sum = 0; for (const p of pads){ p.T = sampleT(p.x,p.z); mn = Math.min(mn,p.T); sum += p.T; } padMin = mn; padAvg = sum/pads.length;
+    hist.push([simTime, Tmax, padMin]); }
+  while (hist.length && hist[0][0] < simTime-3) hist.shift();
+  pads.forEach(p=>{ if(p.T>=217) p.liquid=true; else if(p.T<195) p.liquid=false; });
+  molten = pads.every(p=>p.liquid); // 全部焊点熔融才允许等效位移/自对中
+  const chipOn = oldChip.state==='board' || newChip.state==='board';
+  if (chipOn && running){ peakT = Math.max(peakT, Tmax);
+    if (Tmax > 260){ overheat = true; overheatSeconds += dt; if (!overheatLogged){ overheatLogged = true; log('warn', `模型温度 ${Tmax.toFixed(1)}°C 超过场景阈值 260°C；请查看控制反馈与功率曲线`); } } else if (Tmax < 250) overheatLogged = false; }
+
+  // 芯片
+  updateChip(oldChip, dt); updateChip(newChip, dt);
+  if(probe && oldChip.state==='board'){
+    probe.liquid = probe.liquid && molten;
+    probe.peakDisplacement = Math.max(probe.peakDisplacement,Math.abs(oldChip.ox));
+    if(oldChip.forced) probe.peakForce=Math.max(probe.peakForce,150*Math.abs(oldChip.ox));
+    if(probe.released && oldChip.ox*probe.previous<0) probe.zeroCrossings++;
+    probe.previous=oldChip.ox;
+  }
+  if (oldChip.state==='tray') oldChip.g.position.set(DISCARD.x, 0, DISCARD.z);
+  if (newChip.state==='tray') newChip.g.position.set(FEEDER.x, 0, FEEDER.z);
+  if (newChip.burnt) newChip.body.material[2].color.setHex(0xb07050);
+
+  // 烙铁平整焊盘
+  B.iron.userData.tipM.emissiveIntensity = .9 + .2*Math.sin(simTime*6);
+  if (B.toolName==='iron' && B.tip.y < 1.4){
+    for (const p of pads){ const d = Math.hypot(B.tip.x-p.x, B.tip.z-p.z);
+      if (d < 1.5 && p.T > 200){ p.h += (.035 - p.h)*Math.min(1, dt*7); p.sx += (1 - p.sx)*Math.min(1, dt*5); p.sz += (1.05 - p.sz)*Math.min(1, dt*5);
+        p.blob.material.roughness = .15; p.blob.material.color.set(0xdde2e8); setBlob(p);
+        if (Math.random() < dt*30) emit(smoke, v(p.x, .8, p.z), v((Math.random()-.5)*4, 8+Math.random()*6, (Math.random()-.5)*4), 1.8, [.35,.38,.42]); } } }
+  // 焊油
+  if (B.dispensing){ const lastD = fluxDrops[fluxDrops.length-1]; if (!lastD || Math.hypot(lastD.x-B.tip.x, lastD.z-B.tip.z) > .55) addFlux(B.tip.x, B.tip.z); }
+  for (const f of fluxDrops){ const T = sampleT(f.x, f.z);
+    if (T > 150 && f.amt > .25){ f.amt -= dt*.12; f.m.material.opacity = .6*f.amt; if (Math.random() < dt*3) emit(smoke, v(f.x,.9,f.z), v((Math.random()-.5)*3, 10+Math.random()*8, (Math.random()-.5)*3), 2.2, [.32,.34,.38]); }
+    if (newChip.state==='board'){ f.m.position.x = f.x + newChip.ox*.0; } }
+
+  // 热风粒子
+  nozzleM.emissiveIntensity = gun.on ? .25 + .6*gun.u : Math.max(0, nozzleM.emissiveIntensity - rdt*.3);
+  if (gun.on){ air.acc += dt*420*(.3+.7*gun.u);
+    while (air.acc > 1){ air.acc--; const a = Math.random()*6.283, r = Math.random()*3;
+      emit(air, v(C.tip.x + Math.cos(a)*r, C.tip.y - 1, C.tip.z + Math.sin(a)*r), v(Math.cos(a)*r*4, -95-Math.random()*40, Math.sin(a)*r*4), .45+Math.random()*.25, [1, .45+Math.random()*.2, .12]); } }
+  updateParticles(air, dt, true); updateParticles(smoke, dt, false);
+
+  // 数据脉冲
+  pulseAcc += dt;
+  if (running && !finished && pulseAcc > (mode==='edge' ? .12 : .08)){ pulseAcc = 0;
+    if (mode==='edge') pulse(P_CAM, P_EDGE, 0x38d6ff, .45); else { pulse(P_CAM, P_CLOUD, 0xff4d5e, 1.0); } }
+  for (let i=pulses.length-1;i>=0;i--){ const p = pulses[i]; p.t += dt/p.dur; if (p.t >= 1){ scene.remove(p.m); p.m.material.dispose(); pulses.splice(i,1); continue; }
+    p.m.position.lerpVectors(p.from, p.to, p.t); p.m.position.y += Math.sin(p.t*Math.PI)*12; }
+
+  // 力/位移曲线
+  const disp = oldChip.state==='board' ? oldChip.ox : 0;
+  fhist.push([simTime, disp, oldChip.forced ? 150*oldChip.ox : 0]); while (fhist.length && fhist[0][0] < simTime-6) fhist.shift();
+  if (frame % 6 === 0){ thist.push([simTime, Tmax, padMin, gun.u]); while (thist.length && thist[0][0] < simTime-40) thist.shift(); }
+
+  if(running && simTime-lastTelemetry>=.05-1e-8){
+    lastTelemetry=simTime;
+    telemetry.push({t:simTime-t0,step:phaseIdx,maxC:Tmax,padMinC:padMin,power:gun.u,feedbackAgeMs:ctrl.age*1000,configuredDelayMs:ctrl.lat*1000,offsetMm:Math.hypot(newChip.ox,newChip.oz),probeMm:disp});
+  }
+}
+requestAnimationFrame(tick);
+/* ============================ 手动相机控制 ============================ */
+{
+  let drag = null; const el = renderer.domElement;
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  el.addEventListener('pointerdown', e => { drag = { x:e.clientX, y:e.clientY, b:e.button }; $('chkAuto').checked = false; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointerup', () => drag = null);
+  el.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX-drag.x, dy = e.clientY-drag.y; drag.x = e.clientX; drag.y = e.clientY;
+    const off = camera.position.clone().sub(camTgt);
+    if (drag.b === 0){ const sph = new THREE.Spherical().setFromVector3(off); sph.theta -= dx*.005; sph.phi = clamp(sph.phi - dy*.005, .05, 1.55); off.setFromSpherical(sph); camera.position.copy(camTgt).add(off); }
+    else { const r = off.length()*.0015, right = v(0,0,0).crossVectors(off, camera.up).normalize(), up = camera.up.clone();
+      const d = right.multiplyScalar(dx*r).add(up.multiplyScalar(dy*r)); camTgt.add(d); camera.position.add(d); } });
+  el.addEventListener('wheel', e => { $('chkAuto').checked = false; const off = camera.position.clone().sub(camTgt); off.multiplyScalar(e.deltaY > 0 ? 1.1 : .9); off.clampLength(15, 900); camera.position.copy(camTgt).add(off); }, { passive:true });
+}
+
+/* ============================ 控件 ============================ */
+function setMode(m){ if(running) return; mode = m==='cloud'?'cloud':'edge'; $('selMode').value = mode; const b = $('modeBadge'); b.textContent = mode==='edge' ? '云边协同模式' : '纯云端控制（对比）'; b.className = mode==='edge' ? '' : 'cloud'; }
+$('selMode').onchange = e => setMode(e.target.value);
+$('selSpeed').onchange = e => speed = parseFloat(e.target.value);
+$('btnStart').onclick = () => run();
+$('btnReset').onclick = () => { const u=new URL(location.href);u.searchParams.set('mode',mode);location.href=u.href; };
+$('btnExport').onclick = () => {
+  if(!result){ alert('请完成仿真后导出完整实验数据。');return; }
+  const u=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=u;a.download=`EdgeSolder_${mode}_seed${seed}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+};
+addEventListener('keydown', e => { if (e.code === 'Space'){ e.preventDefault(); run(); } if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('clean'); });
+if (location.hash === '#cloud') setMode('cloud');
+{ if (query.has('mode')) setMode(query.get('mode')); if (query.has('speed')){ speed = clamp(Number(query.get('speed'))||1,.5,4);$('selSpeed').value=String(speed); } if (query.has('auto')) setTimeout(run, 100); }
+let rec = null;
+$('btnRec').onclick = async () => {
+  if (rec){ rec.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getDisplayMedia({ video:{ frameRate:60 }, audio:false, preferCurrentTab:true });
+    const chunks = []; rec = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm', videoBitsPerSecond: 12e6 });
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(chunks, { type:'video/webm' })); a.download = `EdgeSolder_${mode}_${Date.now()}.webm`; a.click(); rec = null; $('btnRec').textContent = '● 录制视频'; };
+    stream.getVideoTracks()[0].onended=()=>{ if(rec && rec.state!=='inactive') rec.stop(); };
+    rec.start(); $('btnRec').textContent = '■ 停止录制';
+  } catch (err) { alert('录屏未启动：' + err.message + '\n也可使用 Win+G 或 OBS 录制。'); }
+};
+for(const arm of [A,B,C]) arm.solve();
+A.tw.rotation.y=A.prongAngle-A.yawAngle;A.p1.position.z=A.sep/2;A.p2.position.z=-A.sep/2;
+drawMetrics(); log('edge', '系统就绪：三臂 + 双模视觉概念工作站；点击「开始演示」');
+window.__sim = { get t(){ return simTime; }, get phase(){ return phaseIdx; }, get Tmax(){ return Tmax; },
+  get finished(){return finished;}, get result(){return result;}, get error(){return simulationError;},
+  snapshot:()=>{ scene.updateMatrixWorld(true); return {t:simTime,phase:phaseIdx,Tmax,padMin,controlUpdates,finished,simulationError,
+    activeStep:document.querySelector('#steps .active')?.textContent || null, molten,probe,events:events.slice(-5),
+    maxIKErrorMm:Math.max(...[A,B,C].map(a=>a.tool.localToWorld(v(0,-a.T,0)).distanceTo(a.tip)))}; },
+  run, setSpeed:s=>{speed=clamp(Number(s)||1,.5,4);$('selSpeed').value=String(speed);},
+  ...(TEST ? {advance:async seconds=>{if(!running) run();await advance(seconds);drawIR();drawMetrics();return window.__sim.snapshot();},
+    capture:({overview=false,clean=false}={})=>{if(overview){camGoalPos.set(220,230,310);camGoalTgt.set(0,40,0);}camera.position.copy(camGoalPos);camTgt.copy(camGoalTgt);drawIR();drawMetrics();renderFrameNow(1);if(clean){labels.forEach(sp=>sp.visible=false);renderer.render(scene,camera);}}} : {})
+};
+</script>
+</body>
+</html>

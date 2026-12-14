@@ -1,0 +1,612 @@
+Verified edge seed=42, duration=78.605s, peak=248.952C, Hz=200.000
+Verified cloud seed=42, duration=79.460s, peak=269.015C, Hz=2.001
+Verified edge seed=42, duration=78.605s, peak=248.952C, Hz=200.000
+Verified edge seed=7, duration=78.605s, peak=248.952C, Hz=200.000
+Verified cloud seed=7, duration=77.480s, peak=269.015C, Hz=2.001
+Verified edge seed=99, duration=78.605s, peak=248.952C, Hz=200.000
+Verified cloud seed=99, duration=79.390s, peak=269.015C, Hz=2.003
+{
+  "testedAt": "2026-12-11T10:54:25.755Z",
+  "checks": {
+    "normalPlayback": true,
+    "fixedStepInvariant": true,
+    "jsErrors": 0,
+    "IKToleranceMm": 0.01
+  },
+  "runs": [
+    {
+      "version": 2,
+      "mode": "edge",
+      "seed": 42,
+      "durationS": 78.605000000001,
+      "peakTemperatureC": 248.95205688476562,
+      "overheat": false,
+      "overheatSeconds": 0,
+      "finalTemperatureC": 109.70540618896484,
+      "finalPadMinC": 99.7035530090332,
+      "finalOffsetUm": 0.17040102918397432,
+      "finalAngleDeg": 0.0007623825053909595,
+      "controlUpdates": 15721,
+      "effectiveControlHz": 199.99999999999747,
+      "meanFeedbackAgeMs": 5.000000000000063,
+      "configuredDelayMs": [
+        3,
+        4.5
+      ],
+      "actualFeedbackAgeRangeMs": [
+        4.9999999999954525,
+        5.000000000002558
+      ],
+      "controllerPeriodMs": 5,
+      "supervisoryMessages": 2,
+      "estimatedCloudControlRequests": 0,
+      "estimatedUplinkMB": 0.5,
+      "rawStreamAssumptionMbps": 52,
+      "maxResidualSolderMm": 0.08494423184880283,
+      "fluxCoveredPads": 40,
+      "probe": {
+        "peakDisplacement": 0.7999999999999998,
+        "peakForce": 119.99999999999997,
+        "zeroCrossings": 12,
+        "released": true,
+        "previous": 0.00029881843292048474,
+        "liquid": true,
+        "returnDisplacement": 0.015368229877892442
+      },
+      "phaseTimes": [
+        {
+          "step": 0,
+          "name": "云端诊断",
+          "t": 0
+        },
+        {
+          "step": 1,
+          "name": "热风预热",
+          "t": 5.0999999999999135
+        },
+        {
+          "step": 2,
+          "name": "熔点识别",
+          "t": 6.389999999999886
+        },
+        {
+          "step": 3,
+          "name": "镊子触探",
+          "t": 11.110000000000337
+        },
+        {
+          "step": 4,
+          "name": "拆除芯片",
+          "t": 15.67500000000105
+        },
+        {
+          "step": 5,
+          "name": "烙铁平焊盘",
+          "t": 19.960000000000313
+        },
+        {
+          "step": 6,
+          "name": "贴装新片",
+          "t": 47.86000000000603
+        },
+        {
+          "step": 7,
+          "name": "涂焊油",
+          "t": 51.53000000000791
+        },
+        {
+          "step": 8,
+          "name": "热风回流",
+          "t": 68.23000000001043
+        },
+        {
+          "step": 9,
+          "name": "冷却检测",
+          "t": 76.02500000000335
+        },
+        {
+          "step": 10,
+          "name": "完成",
+          "t": 78.605000000001
+        }
+      ],
+      "model": "80x80 2D diffusion; ideal spring-damper alignment; VLM/RAG/AOI are scripted placeholders; stream traffic estimated, not measured",
+      "maxIKErrorMm": 6.362459460733874e-14
+    },
+    {
+      "version": 2,
+      "mode": "cloud",
+      "seed": 42,
+      "durationS": 79.46000000000022,
+      "peakTemperatureC": 269.0145263671875,
+      "overheat": true,
+      "overheatSeconds": 1.7199999999999853,
+      "finalTemperatureC": 109.68746948242188,
+      "finalPadMinC": 98.62517700195312,
+      "finalOffsetUm": 0.06114007056315769,
+      "finalAngleDeg": 0.00027354365404328205,
+      "controlUpdates": 159,
+      "effectiveControlHz": 2.001006795872131,
+      "meanFeedbackAgeMs": 593.7421383647921,
+      "configuredDelayMs": [
+        350,
+        850
+      ],
+      "actualFeedbackAgeRangeMs": [
+        355.0000000000555,
+        850.0000000004349
+      ],
+      "controllerPeriodMs": 500,
+      "supervisoryMessages": 2,
+      "estimatedCloudControlRequests": 159,
+      "estimatedUplinkMB": 516.4900000000015,
+      "rawStreamAssumptionMbps": 52,
+      "maxResidualSolderMm": 0.08494423184880283,
+      "fluxCoveredPads": 40,
+      "probe": {
+        "peakDisplacement": 0.7999999999999998,
+        "peakForce": 119.99999999999997,
+        "zeroCrossings": 12,
+        "released": true,
+        "previous": 0.00029881843292048474,
+        "liquid": true,
+        "returnDisplacement": 0.015368229877892442
+      },
+      "phaseTimes": [
+        {
+          "step": 0,
+          "name": "云端诊断",
+          "t": 0
+        },
+        {
+          "step": 1,
+          "name": "热风预热",
+          "t": 5.0999999999999135
+        },
+        {
+          "step": 2,
+          "name": "熔点识别",
+          "t": 6.389999999999886
+        },
+        {
+          "step": 3,
+          "name": "镊子触探",
+          "t": 11.64000000000042
+        },
+        {
+          "step": 4,
+          "name": "拆除芯片",
+          "t": 16.20500000000106
+        },
+        {
+          "step": 5,
+          "name": "烙铁平焊盘",
+          "t": 20.490000000000208
+        },
+        {
+          "step": 6,
+          "name": "贴装新片",
+          "t": 48.3900000000063
+        },
+        {
+          "step": 7,
+          "name": "涂焊油",
+          "t": 52.06000000000818
+        },
+        {
+          "step": 8,
+          "name": "热风回流",
+          "t": 68.76000000000995
+        },
+        {
+          "step": 9,
+          "name": "冷却检测",
+          "t": 76.92500000000253
+        },
+        {
+          "step": 10,
+          "name": "完成",
+          "t": 79.46000000000022
+        }
+      ],
+      "model": "80x80 2D diffusion; ideal spring-damper alignment; VLM/RAG/AOI are scripted placeholders; stream traffic estimated, not measured",
+      "maxIKErrorMm": 7.815546257383835e-14
+    },
+    {
+      "version": 2,
+      "mode": "edge",
+      "seed": 7,
+      "durationS": 78.605000000001,
+      "peakTemperatureC": 248.95205688476562,
+      "overheat": false,
+      "overheatSeconds": 0,
+      "finalTemperatureC": 109.70540618896484,
+      "finalPadMinC": 99.7035530090332,
+      "finalOffsetUm": 0.17040102918397432,
+      "finalAngleDeg": 0.0007623825053909595,
+      "controlUpdates": 15721,
+      "effectiveControlHz": 199.99999999999747,
+      "meanFeedbackAgeMs": 5.000000000000063,
+      "configuredDelayMs": [
+        3,
+        4.5
+      ],
+      "actualFeedbackAgeRangeMs": [
+        4.9999999999954525,
+        5.000000000002558
+      ],
+      "controllerPeriodMs": 5,
+      "supervisoryMessages": 2,
+      "estimatedCloudControlRequests": 0,
+      "estimatedUplinkMB": 0.5,
+      "rawStreamAssumptionMbps": 52,
+      "maxResidualSolderMm": 0.08494423184880283,
+      "fluxCoveredPads": 40,
+      "probe": {
+        "peakDisplacement": 0.7999999999999998,
+        "peakForce": 119.99999999999997,
+        "zeroCrossings": 12,
+        "released": true,
+        "previous": 0.00029881843292048474,
+        "liquid": true,
+        "returnDisplacement": 0.015368229877892442
+      },
+      "phaseTimes": [
+        {
+          "step": 0,
+          "name": "云端诊断",
+          "t": 0
+        },
+        {
+          "step": 1,
+          "name": "热风预热",
+          "t": 5.0999999999999135
+        },
+        {
+          "step": 2,
+          "name": "熔点识别",
+          "t": 6.389999999999886
+        },
+        {
+          "step": 3,
+          "name": "镊子触探",
+          "t": 11.110000000000337
+        },
+        {
+          "step": 4,
+          "name": "拆除芯片",
+          "t": 15.67500000000105
+        },
+        {
+          "step": 5,
+          "name": "烙铁平焊盘",
+          "t": 19.960000000000313
+        },
+        {
+          "step": 6,
+          "name": "贴装新片",
+          "t": 47.86000000000603
+        },
+        {
+          "step": 7,
+          "name": "涂焊油",
+          "t": 51.53000000000791
+        },
+        {
+          "step": 8,
+          "name": "热风回流",
+          "t": 68.23000000001043
+        },
+        {
+          "step": 9,
+          "name": "冷却检测",
+          "t": 76.02500000000335
+        },
+        {
+          "step": 10,
+          "name": "完成",
+          "t": 78.605000000001
+        }
+      ],
+      "model": "80x80 2D diffusion; ideal spring-damper alignment; VLM/RAG/AOI are scripted placeholders; stream traffic estimated, not measured",
+      "maxIKErrorMm": 6.362459460733874e-14
+    },
+    {
+      "version": 2,
+      "mode": "cloud",
+      "seed": 7,
+      "durationS": 77.48000000000202,
+      "peakTemperatureC": 269.0145263671875,
+      "overheat": true,
+      "overheatSeconds": 1.644999999999987,
+      "finalTemperatureC": 109.74501037597656,
+      "finalPadMinC": 98.70002517700196,
+      "finalOffsetUm": 0.026391354361718168,
+      "finalAngleDeg": 0.00011807620502822375,
+      "controlUpdates": 155,
+      "effectiveControlHz": 2.0005162622611765,
+      "meanFeedbackAgeMs": 614.9032258064868,
+      "configuredDelayMs": [
+        350,
+        850
+      ],
+      "actualFeedbackAgeRangeMs": [
+        354.99999999967713,
+        850.0000000004349
+      ],
+      "controllerPeriodMs": 500,
+      "supervisoryMessages": 2,
+      "estimatedCloudControlRequests": 155,
+      "estimatedUplinkMB": 503.62000000001314,
+      "rawStreamAssumptionMbps": 52,
+      "maxResidualSolderMm": 0.09940289085733295,
+      "fluxCoveredPads": 40,
+      "probe": {
+        "peakDisplacement": 0.7999999999999998,
+        "peakForce": 119.99999999999997,
+        "zeroCrossings": 12,
+        "released": true,
+        "previous": 0.00029881843292048474,
+        "liquid": true,
+        "returnDisplacement": 0.015368229877892442
+      },
+      "phaseTimes": [
+        {
+          "step": 0,
+          "name": "云端诊断",
+          "t": 0
+        },
+        {
+          "step": 1,
+          "name": "热风预热",
+          "t": 5.0999999999999135
+        },
+        {
+          "step": 2,
+          "name": "熔点识别",
+          "t": 6.389999999999886
+        },
+        {
+          "step": 3,
+          "name": "镊子触探",
+          "t": 11.64000000000042
+        },
+        {
+          "step": 4,
+          "name": "拆除芯片",
+          "t": 16.20500000000106
+        },
+        {
+          "step": 5,
+          "name": "烙铁平焊盘",
+          "t": 20.490000000000208
+        },
+        {
+          "step": 6,
+          "name": "贴装新片",
+          "t": 46.39000000000528
+        },
+        {
+          "step": 7,
+          "name": "涂焊油",
+          "t": 50.06000000000716
+        },
+        {
+          "step": 8,
+          "name": "热风回流",
+          "t": 66.76000000001177
+        },
+        {
+          "step": 9,
+          "name": "冷却检测",
+          "t": 74.91500000000435
+        },
+        {
+          "step": 10,
+          "name": "完成",
+          "t": 77.48000000000202
+        }
+      ],
+      "model": "80x80 2D diffusion; ideal spring-damper alignment; VLM/RAG/AOI are scripted placeholders; stream traffic estimated, not measured",
+      "maxIKErrorMm": 7.815546257383835e-14
+    },
+    {
+      "version": 2,
+      "mode": "edge",
+      "seed": 99,
+      "durationS": 78.605000000001,
+      "peakTemperatureC": 248.95205688476562,
+      "overheat": false,
+      "overheatSeconds": 0,
+      "finalTemperatureC": 109.70540618896484,
+      "finalPadMinC": 99.7035530090332,
+      "finalOffsetUm": 0.17040102918397432,
+      "finalAngleDeg": 0.0007623825053909595,
+      "controlUpdates": 15721,
+      "effectiveControlHz": 199.99999999999747,
+      "meanFeedbackAgeMs": 5.000000000000063,
+      "configuredDelayMs": [
+        3,
+        4.5
+      ],
+      "actualFeedbackAgeRangeMs": [
+        4.9999999999954525,
+        5.000000000002558
+      ],
+      "controllerPeriodMs": 5,
+      "supervisoryMessages": 2,
+      "estimatedCloudControlRequests": 0,
+      "estimatedUplinkMB": 0.5,
+      "rawStreamAssumptionMbps": 52,
+      "maxResidualSolderMm": 0.08494423184880283,
+      "fluxCoveredPads": 40,
+      "probe": {
+        "peakDisplacement": 0.7999999999999998,
+        "peakForce": 119.99999999999997,
+        "zeroCrossings": 12,
+        "released": true,
+        "previous": 0.00029881843292048474,
+        "liquid": true,
+        "returnDisplacement": 0.015368229877892442
+      },
+      "phaseTimes": [
+        {
+          "step": 0,
+          "name": "云端诊断",
+          "t": 0
+        },
+        {
+          "step": 1,
+          "name": "热风预热",
+          "t": 5.0999999999999135
+        },
+        {
+          "step": 2,
+          "name": "熔点识别",
+          "t": 6.389999999999886
+        },
+        {
+          "step": 3,
+          "name": "镊子触探",
+          "t": 11.110000000000337
+        },
+        {
+          "step": 4,
+          "name": "拆除芯片",
+          "t": 15.67500000000105
+        },
+        {
+          "step": 5,
+          "name": "烙铁平焊盘",
+          "t": 19.960000000000313
+        },
+        {
+          "step": 6,
+          "name": "贴装新片",
+          "t": 47.86000000000603
+        },
+        {
+          "step": 7,
+          "name": "涂焊油",
+          "t": 51.53000000000791
+        },
+        {
+          "step": 8,
+          "name": "热风回流",
+          "t": 68.23000000001043
+        },
+        {
+          "step": 9,
+          "name": "冷却检测",
+          "t": 76.02500000000335
+        },
+        {
+          "step": 10,
+          "name": "完成",
+          "t": 78.605000000001
+        }
+      ],
+      "model": "80x80 2D diffusion; ideal spring-damper alignment; VLM/RAG/AOI are scripted placeholders; stream traffic estimated, not measured",
+      "maxIKErrorMm": 6.362459460733874e-14
+    },
+    {
+      "version": 2,
+      "mode": "cloud",
+      "seed": 99,
+      "durationS": 79.39000000000028,
+      "peakTemperatureC": 269.0145263671875,
+      "overheat": true,
+      "overheatSeconds": 1.5749999999999884,
+      "finalTemperatureC": 109.77204132080078,
+      "finalPadMinC": 98.71604537963869,
+      "finalOffsetUm": 0.12106680585729258,
+      "finalAngleDeg": 0.0005416587869872113,
+      "controlUpdates": 159,
+      "effectiveControlHz": 2.002771129865215,
+      "meanFeedbackAgeMs": 611.7610062893087,
+      "configuredDelayMs": [
+        350,
+        850
+      ],
+      "actualFeedbackAgeRangeMs": [
+        354.99999999999267,
+        850.0000000004349
+      ],
+      "controllerPeriodMs": 500,
+      "supervisoryMessages": 2,
+      "estimatedCloudControlRequests": 159,
+      "estimatedUplinkMB": 516.0350000000019,
+      "rawStreamAssumptionMbps": 52,
+      "maxResidualSolderMm": 0.08494423184880283,
+      "fluxCoveredPads": 40,
+      "probe": {
+        "peakDisplacement": 0.7999999999999998,
+        "peakForce": 119.99999999999997,
+        "zeroCrossings": 12,
+        "released": true,
+        "previous": 0.00029881843292048474,
+        "liquid": true,
+        "returnDisplacement": 0.015368229877892442
+      },
+      "phaseTimes": [
+        {
+          "step": 0,
+          "name": "云端诊断",
+          "t": 0
+        },
+        {
+          "step": 1,
+          "name": "热风预热",
+          "t": 5.0999999999999135
+        },
+        {
+          "step": 2,
+          "name": "熔点识别",
+          "t": 6.389999999999886
+        },
+        {
+          "step": 3,
+          "name": "镊子触探",
+          "t": 11.64000000000042
+        },
+        {
+          "step": 4,
+          "name": "拆除芯片",
+          "t": 16.20500000000106
+        },
+        {
+          "step": 5,
+          "name": "烙铁平焊盘",
+          "t": 20.490000000000208
+        },
+        {
+          "step": 6,
+          "name": "贴装新片",
+          "t": 48.3900000000063
+        },
+        {
+          "step": 7,
+          "name": "涂焊油",
+          "t": 52.06000000000818
+        },
+        {
+          "step": 8,
+          "name": "热风回流",
+          "t": 68.76000000000995
+        },
+        {
+          "step": 9,
+          "name": "冷却检测",
+          "t": 76.92500000000253
+        },
+        {
+          "step": 10,
+          "name": "完成",
+          "t": 79.39000000000028
+        }
+      ],
+      "model": "80x80 2D diffusion; ideal spring-damper alignment; VLM/RAG/AOI are scripted placeholders; stream traffic estimated, not measured",
+      "maxIKErrorMm": 7.815546257383835e-14
+    }
+  ]
+}

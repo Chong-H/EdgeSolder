@@ -1,0 +1,18 @@
+{
+  "mode": "cloud",
+  "speed": 2,
+  "normalPlayback": true,
+  "seed": 42,
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "encodedFps": 30,
+  "captureFrames": 1284,
+  "captureDurationS": 42.29049587249756,
+  "averageCapturedFps": 30.36143165289801,
+  "simulationDurationS": 79.46000000000022,
+  "peakTemperatureC": 269.0145263671875,
+  "simulationSourceSha256": "1a79dec5ac2a463afe816362e27780c50392be915cae6a46f1a79cca0c998959",
+  "recordingSha256": "95f0cc6397222505d3cf195b4f7546f4c2b80240bdf7b63f2fb5e7ec5c365683",
+  "encodedDurationS": 42.966667,
+  "simulationToRecordingDurationRatio": 1.8493405597413506,
+  "sourceVersionVerified": true
+}

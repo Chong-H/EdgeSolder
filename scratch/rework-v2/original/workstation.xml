@@ -1,0 +1,775 @@
+<mujoco model="EdgeSolder_UR5e_Workstation">
+  <compiler angle="radian" meshdir="assets" texturedir="assets" autolimits="true"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic"/>
+
+  <visual>
+    <global offwidth="1920" offheight="1080"/>
+    <quality shadowsize="4096" numslices="28"/>
+    <headlight ambient="0.38 0.40 0.44" diffuse="0.52 0.54 0.58" specular="0.25 0.25 0.30"/>
+    <scale forcewidth="0.035" contactwidth="0.06" contactheight="0.025" framelength="0.12" framewidth="0.008"/>
+    <rgba contactforce="0.98 0.42 0.15 0.9" contactpoint="1.0 0.85 0.2 0.9"/>
+  </visual>
+
+  <default>
+    <default class="ur5e">
+      <material specular="0.55" shininess="0.35"/>
+      <default class="ur_vis">
+        <geom type="mesh" contype="0" conaffinity="0"/>
+      </default>
+      <default class="ur_j_big">
+        <joint range="-6.28319 6.28319" armature="0.12" damping="8.0"/>
+      </default>
+      <default class="ur_j_small">
+        <joint range="-6.28319 6.28319" armature="0.04" damping="2.5"/>
+      </default>
+      <default class="ur_act_big">
+        <general gaintype="fixed" biastype="affine" ctrlrange="-6.28319 6.28319" gainprm="2200" biasprm="0 -2200 -260" forcerange="-180 180"/>
+      </default>
+      <default class="ur_act_small">
+        <general gaintype="fixed" biastype="affine" ctrlrange="-6.28319 6.28319" gainprm="650" biasprm="0 -650 -75" forcerange="-45 45"/>
+      </default>
+    </default>
+  </default>
+
+  <asset>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.20 0.25 0.31" rgb2="0.10 0.13 0.17" width="512" height="512"/>
+    <texture name="floor_tex" type="2d" builtin="checker" mark="edge" rgb1="0.26 0.30 0.35" rgb2="0.22 0.26 0.31" markrgb="0.34 0.39 0.45" width="512" height="512"/>
+    <material name="floor_mat" texture="floor_tex" texrepeat="10 10" reflectance="0.08" shininess="0.25"/>
+    <texture name="pcb_tex" type="2d" file="pcb_tex.png"/>
+    <material name="pcb_mat" texture="pcb_tex" specular="0.30" shininess="0.45"/>
+    <texture name="chip_old_tex" type="2d" file="chip_old_tex.png"/>
+    <material name="chip_old_mat" texture="chip_old_tex" specular="0.22" shininess="0.3"/>
+    <texture name="chip_new_tex" type="2d" file="chip_new_tex.png"/>
+    <material name="chip_new_mat" texture="chip_new_tex" specular="0.25" shininess="0.4"/>
+
+    <material class="ur5e" name="black" rgba="0.06 0.06 0.07 1"/>
+    <material class="ur5e" name="jointgray" rgba="0.30 0.31 0.33 1"/>
+    <material class="ur5e" name="linkgray" rgba="0.83 0.84 0.86 1"/>
+    <material class="ur5e" name="urblue" rgba="0.38 0.63 0.82 1"/>
+    <material class="ur5e" name="uramber" rgba="0.86 0.53 0.22 1"/>
+    <material class="ur5e" name="urslate" rgba="0.52 0.56 0.76 1"/>
+
+    <mesh file="ur5e/base_0.obj"/>
+    <mesh file="ur5e/base_1.obj"/>
+    <mesh file="ur5e/shoulder_0.obj"/>
+    <mesh file="ur5e/shoulder_1.obj"/>
+    <mesh file="ur5e/shoulder_2.obj"/>
+    <mesh file="ur5e/upperarm_0.obj"/>
+    <mesh file="ur5e/upperarm_1.obj"/>
+    <mesh file="ur5e/upperarm_2.obj"/>
+    <mesh file="ur5e/upperarm_3.obj"/>
+    <mesh file="ur5e/forearm_0.obj"/>
+    <mesh file="ur5e/forearm_1.obj"/>
+    <mesh file="ur5e/forearm_2.obj"/>
+    <mesh file="ur5e/forearm_3.obj"/>
+    <mesh file="ur5e/wrist1_0.obj"/>
+    <mesh file="ur5e/wrist1_1.obj"/>
+    <mesh file="ur5e/wrist1_2.obj"/>
+    <mesh file="ur5e/wrist2_0.obj"/>
+    <mesh file="ur5e/wrist2_1.obj"/>
+    <mesh file="ur5e/wrist2_2.obj"/>
+    <mesh file="ur5e/wrist3.obj"/>
+  </asset>
+
+  <worldbody>
+    <light name="key_light" pos="0.65 -0.85 1.65" dir="-0.32 0.42 -0.85" diffuse="0.90 0.92 0.95" specular="0.45 0.45 0.50" castshadow="true"/>
+    <light name="fill_light" pos="-0.85 0.65 1.25" dir="0.52 -0.38 -0.76" diffuse="0.48 0.52 0.58" specular="0.18 0.20 0.24" castshadow="false"/>
+    <light name="rim_light" pos="0.0 1.05 1.00" dir="0.0 -0.75 -0.66" diffuse="0.35 0.40 0.48" specular="0.15 0.15 0.20" castshadow="false"/>
+
+    <camera name="cam_overhead" pos="0.0 -0.22 0.34" xyaxes="1 0 0 0 0.84 0.54" fovy="26"/>
+    <camera name="cam_macro" pos="0.145 -0.175 0.095" xyaxes="0.77 0.64 0 -0.26 0.31 0.91" fovy="27"/>
+    <camera name="cam_wide" pos="0.0 -1.32 0.92" xyaxes="1 0 0 0 0.56 0.83" fovy="40"/>
+
+    <!-- 实验室工程网格地面与光学隔振实验台 -->
+    <geom name="lab_floor" type="plane" pos="0 0 -0.08" size="3.0 3.0 0.05" material="floor_mat"/>
+    <geom name="optical_table" type="box" pos="0 0 -0.065" size="0.80 0.62 0.015" rgba="0.18 0.21 0.25 1"/>
+    <geom name="esd_mat" type="box" pos="0 0 -0.049" size="0.40 0.29 0.0015" rgba="0.12 0.25 0.34 1" contype="0" conaffinity="0"/>
+
+    <!-- PCB 支撑柱与主板 -->
+    <geom type="cylinder" pos="-0.295 -0.195 -0.028" size="0.012 0.022" rgba="0.68 0.72 0.78 1" contype="0" conaffinity="0"/>
+    <geom type="cylinder" pos=" 0.295 -0.195 -0.028" size="0.012 0.022" rgba="0.68 0.72 0.78 1" contype="0" conaffinity="0"/>
+    <geom type="cylinder" pos="-0.295  0.195 -0.028" size="0.012 0.022" rgba="0.68 0.72 0.78 1" contype="0" conaffinity="0"/>
+    <geom type="cylinder" pos=" 0.295  0.195 -0.028" size="0.012 0.022" rgba="0.68 0.72 0.78 1" contype="0" conaffinity="0"/>
+    <geom name="pcb_board" type="box" pos="0 0 -0.006" size="0.33 0.23 0.006" material="pcb_mat" friction="1.1 0.02 0.01"/>
+    <geom name="heat_glow" type="cylinder" pos="0 0 0.0003" size="0.088 0.0002" rgba="1.0 0.36 0.08 0.0" contype="0" conaffinity="0"/>
+
+    <geom name="copper_00" type="box" pos="0.05000 -0.03150 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 0.00000" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_00" type="ellipsoid" pos="0.05000 -0.03150 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_00" type="ellipsoid" pos="0.05000 -0.03150 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 0.00000" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_01" type="box" pos="0.05000 -0.02450 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 0.00000" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_01" type="ellipsoid" pos="0.05000 -0.02450 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_01" type="ellipsoid" pos="0.05000 -0.02450 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 0.00000" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_02" type="box" pos="0.05000 -0.01750 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 0.00000" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_02" type="ellipsoid" pos="0.05000 -0.01750 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_02" type="ellipsoid" pos="0.05000 -0.01750 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 0.00000" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_03" type="box" pos="0.05000 -0.01050 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 0.00000" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_03" type="ellipsoid" pos="0.05000 -0.01050 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_03" type="ellipsoid" pos="0.05000 -0.01050 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 0.00000" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_04" type="box" pos="0.05000 -0.00350 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 0.00000" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_04" type="ellipsoid" pos="0.05000 -0.00350 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_04" type="ellipsoid" pos="0.05000 -0.00350 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 0.00000" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_05" type="box" pos="0.05000 0.00350 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 0.00000" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_05" type="ellipsoid" pos="0.05000 0.00350 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_05" type="ellipsoid" pos="0.05000 0.00350 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 0.00000" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_06" type="box" pos="0.05000 0.01050 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 0.00000" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_06" type="ellipsoid" pos="0.05000 0.01050 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_06" type="ellipsoid" pos="0.05000 0.01050 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 0.00000" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_07" type="box" pos="0.05000 0.01750 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 0.00000" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_07" type="ellipsoid" pos="0.05000 0.01750 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_07" type="ellipsoid" pos="0.05000 0.01750 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 0.00000" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_08" type="box" pos="0.05000 0.02450 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 0.00000" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_08" type="ellipsoid" pos="0.05000 0.02450 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_08" type="ellipsoid" pos="0.05000 0.02450 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 0.00000" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_09" type="box" pos="0.05000 0.03150 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 0.00000" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_09" type="ellipsoid" pos="0.05000 0.03150 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_09" type="ellipsoid" pos="0.05000 0.03150 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 0.00000" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_10" type="box" pos="0.03150 0.05000 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 1.57080" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_10" type="ellipsoid" pos="0.03150 0.05000 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_10" type="ellipsoid" pos="0.03150 0.05000 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 1.57080" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_11" type="box" pos="0.02450 0.05000 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 1.57080" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_11" type="ellipsoid" pos="0.02450 0.05000 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_11" type="ellipsoid" pos="0.02450 0.05000 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 1.57080" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_12" type="box" pos="0.01750 0.05000 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 1.57080" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_12" type="ellipsoid" pos="0.01750 0.05000 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_12" type="ellipsoid" pos="0.01750 0.05000 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 1.57080" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_13" type="box" pos="0.01050 0.05000 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 1.57080" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_13" type="ellipsoid" pos="0.01050 0.05000 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_13" type="ellipsoid" pos="0.01050 0.05000 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 1.57080" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_14" type="box" pos="0.00350 0.05000 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 1.57080" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_14" type="ellipsoid" pos="0.00350 0.05000 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_14" type="ellipsoid" pos="0.00350 0.05000 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 1.57080" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_15" type="box" pos="-0.00350 0.05000 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 1.57080" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_15" type="ellipsoid" pos="-0.00350 0.05000 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_15" type="ellipsoid" pos="-0.00350 0.05000 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 1.57080" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_16" type="box" pos="-0.01050 0.05000 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 1.57080" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_16" type="ellipsoid" pos="-0.01050 0.05000 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_16" type="ellipsoid" pos="-0.01050 0.05000 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 1.57080" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_17" type="box" pos="-0.01750 0.05000 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 1.57080" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_17" type="ellipsoid" pos="-0.01750 0.05000 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_17" type="ellipsoid" pos="-0.01750 0.05000 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 1.57080" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_18" type="box" pos="-0.02450 0.05000 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 1.57080" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_18" type="ellipsoid" pos="-0.02450 0.05000 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_18" type="ellipsoid" pos="-0.02450 0.05000 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 1.57080" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_19" type="box" pos="-0.03150 0.05000 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 1.57080" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_19" type="ellipsoid" pos="-0.03150 0.05000 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_19" type="ellipsoid" pos="-0.03150 0.05000 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 1.57080" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_20" type="box" pos="-0.05000 0.03150 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 3.14159" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_20" type="ellipsoid" pos="-0.05000 0.03150 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_20" type="ellipsoid" pos="-0.05000 0.03150 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 3.14159" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_21" type="box" pos="-0.05000 0.02450 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 3.14159" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_21" type="ellipsoid" pos="-0.05000 0.02450 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_21" type="ellipsoid" pos="-0.05000 0.02450 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 3.14159" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_22" type="box" pos="-0.05000 0.01750 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 3.14159" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_22" type="ellipsoid" pos="-0.05000 0.01750 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_22" type="ellipsoid" pos="-0.05000 0.01750 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 3.14159" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_23" type="box" pos="-0.05000 0.01050 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 3.14159" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_23" type="ellipsoid" pos="-0.05000 0.01050 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_23" type="ellipsoid" pos="-0.05000 0.01050 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 3.14159" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_24" type="box" pos="-0.05000 0.00350 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 3.14159" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_24" type="ellipsoid" pos="-0.05000 0.00350 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_24" type="ellipsoid" pos="-0.05000 0.00350 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 3.14159" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_25" type="box" pos="-0.05000 -0.00350 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 3.14159" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_25" type="ellipsoid" pos="-0.05000 -0.00350 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_25" type="ellipsoid" pos="-0.05000 -0.00350 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 3.14159" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_26" type="box" pos="-0.05000 -0.01050 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 3.14159" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_26" type="ellipsoid" pos="-0.05000 -0.01050 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_26" type="ellipsoid" pos="-0.05000 -0.01050 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 3.14159" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_27" type="box" pos="-0.05000 -0.01750 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 3.14159" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_27" type="ellipsoid" pos="-0.05000 -0.01750 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_27" type="ellipsoid" pos="-0.05000 -0.01750 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 3.14159" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_28" type="box" pos="-0.05000 -0.02450 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 3.14159" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_28" type="ellipsoid" pos="-0.05000 -0.02450 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_28" type="ellipsoid" pos="-0.05000 -0.02450 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 3.14159" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_29" type="box" pos="-0.05000 -0.03150 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 3.14159" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_29" type="ellipsoid" pos="-0.05000 -0.03150 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_29" type="ellipsoid" pos="-0.05000 -0.03150 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 3.14159" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_30" type="box" pos="-0.03150 -0.05000 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 -1.57080" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_30" type="ellipsoid" pos="-0.03150 -0.05000 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_30" type="ellipsoid" pos="-0.03150 -0.05000 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 -1.57080" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_31" type="box" pos="-0.02450 -0.05000 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 -1.57080" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_31" type="ellipsoid" pos="-0.02450 -0.05000 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_31" type="ellipsoid" pos="-0.02450 -0.05000 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 -1.57080" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_32" type="box" pos="-0.01750 -0.05000 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 -1.57080" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_32" type="ellipsoid" pos="-0.01750 -0.05000 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_32" type="ellipsoid" pos="-0.01750 -0.05000 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 -1.57080" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_33" type="box" pos="-0.01050 -0.05000 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 -1.57080" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_33" type="ellipsoid" pos="-0.01050 -0.05000 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_33" type="ellipsoid" pos="-0.01050 -0.05000 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 -1.57080" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_34" type="box" pos="-0.00350 -0.05000 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 -1.57080" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_34" type="ellipsoid" pos="-0.00350 -0.05000 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_34" type="ellipsoid" pos="-0.00350 -0.05000 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 -1.57080" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_35" type="box" pos="0.00350 -0.05000 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 -1.57080" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_35" type="ellipsoid" pos="0.00350 -0.05000 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_35" type="ellipsoid" pos="0.00350 -0.05000 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 -1.57080" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_36" type="box" pos="0.01050 -0.05000 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 -1.57080" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_36" type="ellipsoid" pos="0.01050 -0.05000 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_36" type="ellipsoid" pos="0.01050 -0.05000 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 -1.57080" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_37" type="box" pos="0.01750 -0.05000 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 -1.57080" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_37" type="ellipsoid" pos="0.01750 -0.05000 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_37" type="ellipsoid" pos="0.01750 -0.05000 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 -1.57080" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_38" type="box" pos="0.02450 -0.05000 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 -1.57080" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_38" type="ellipsoid" pos="0.02450 -0.05000 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_38" type="ellipsoid" pos="0.02450 -0.05000 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 -1.57080" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom name="copper_39" type="box" pos="0.03150 -0.05000 0.0004" size="0.0075 0.0020 0.0004" euler="0 0 -1.57080" rgba="0.80 0.62 0.34 1" contype="0" conaffinity="0"/>
+    <geom name="solder_39" type="ellipsoid" pos="0.03150 -0.05000 0.0012" size="0.0062 0.0019 0.0014" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+    <geom name="flux_39" type="ellipsoid" pos="0.03150 -0.05000 0.0032" size="0.0058 0.0028 0.0015" euler="0 0 -1.57080" rgba="0.95 0.68 0.16 0.0" contype="0" conaffinity="0"/>
+    <geom type="box" pos="-0.1952 0.1246 0.0022" size="0.008 0.004 0.0022" euler="0 0 0.0000" rgba="0.12 0.13 0.15 1" contype="0" conaffinity="0"/>
+    <geom type="box" pos="0.2151 -0.1425 0.0035" size="0.010 0.006 0.0035" euler="0 0 1.5708" rgba="0.72 0.55 0.34 1" contype="0" conaffinity="0"/>
+    <geom type="box" pos="-0.2479 -0.0411 0.0022" size="0.008 0.004 0.0022" euler="0 0 1.5708" rgba="0.12 0.13 0.15 1" contype="0" conaffinity="0"/>
+    <geom type="box" pos="-0.1415 -0.1323 0.0035" size="0.010 0.006 0.0035" euler="0 0 1.5708" rgba="0.72 0.55 0.34 1" contype="0" conaffinity="0"/>
+    <geom type="box" pos="-0.2151 -0.0710 0.0035" size="0.010 0.006 0.0035" euler="0 0 1.5708" rgba="0.72 0.55 0.34 1" contype="0" conaffinity="0"/>
+    <geom type="box" pos="-0.0423 -0.1402 0.0022" size="0.008 0.004 0.0022" euler="0 0 0.0000" rgba="0.12 0.13 0.15 1" contype="0" conaffinity="0"/>
+    <geom type="box" pos="-0.1623 0.1314 0.0022" size="0.008 0.004 0.0022" euler="0 0 1.5708" rgba="0.12 0.13 0.15 1" contype="0" conaffinity="0"/>
+    <geom type="box" pos="-0.2573 -0.0256 0.0022" size="0.008 0.004 0.0022" euler="0 0 1.5708" rgba="0.12 0.13 0.15 1" contype="0" conaffinity="0"/>
+    <geom type="box" pos="0.0523 -0.1288 0.0035" size="0.010 0.006 0.0035" euler="0 0 1.5708" rgba="0.72 0.55 0.34 1" contype="0" conaffinity="0"/>
+    <geom type="box" pos="-0.1604 -0.1672 0.0022" size="0.008 0.004 0.0022" euler="0 0 0.0000" rgba="0.12 0.13 0.15 1" contype="0" conaffinity="0"/>
+    <geom type="box" pos="-0.2606 -0.1412 0.0035" size="0.010 0.006 0.0035" euler="0 0 0.0000" rgba="0.72 0.55 0.34 1" contype="0" conaffinity="0"/>
+    <geom type="box" pos="0.0749 -0.1382 0.0022" size="0.008 0.004 0.0022" euler="0 0 1.5708" rgba="0.12 0.13 0.15 1" contype="0" conaffinity="0"/>
+    <geom type="box" pos="0.0588 0.1558 0.0035" size="0.010 0.006 0.0035" euler="0 0 0.0000" rgba="0.72 0.55 0.34 1" contype="0" conaffinity="0"/>
+    <geom type="box" pos="-0.1251 0.1683 0.0022" size="0.008 0.004 0.0022" euler="0 0 1.5708" rgba="0.12 0.13 0.15 1" contype="0" conaffinity="0"/>
+    <geom type="box" pos="0.1110 0.1533 0.0035" size="0.010 0.006 0.0035" euler="0 0 0.0000" rgba="0.72 0.55 0.34 1" contype="0" conaffinity="0"/>
+    <geom type="box" pos="-0.2468 -0.0456 0.0035" size="0.010 0.006 0.0035" euler="0 0 1.5708" rgba="0.72 0.55 0.34 1" contype="0" conaffinity="0"/>
+    <geom type="box" pos="0.1483 -0.1405 0.0035" size="0.010 0.006 0.0035" euler="0 0 0.0000" rgba="0.72 0.55 0.34 1" contype="0" conaffinity="0"/>
+    <geom type="box" pos="-0.0528 0.1653 0.0022" size="0.008 0.004 0.0022" euler="0 0 1.5708" rgba="0.12 0.13 0.15 1" contype="0" conaffinity="0"/>
+    <geom type="box" pos="0.1617 -0.0582 0.0022" size="0.008 0.004 0.0022" euler="0 0 0.0000" rgba="0.12 0.13 0.15 1" contype="0" conaffinity="0"/>
+    <geom type="box" pos="0.21 -0.10 0.011" size="0.024 0.024 0.011" rgba="0.24 0.26 0.29 1" contype="0" conaffinity="0"/>
+    <geom type="box" pos="-0.21 0.10 0.0045" size="0.026 0.026 0.0045" rgba="0.12 0.13 0.15 1" contype="0" conaffinity="0"/>
+    <geom type="cylinder" pos="-0.23 -0.13 0.020" size="0.016 0.020" rgba="0.14 0.24 0.52 1" contype="0" conaffinity="0"/>
+    <geom type="cylinder" pos="-0.23 -0.13 0.0405" size="0.0155 0.001" rgba="0.82 0.85 0.88 1" contype="0" conaffinity="0"/>
+    <geom type="box" pos="0.21 0.11 0.005" size="0.018 0.009 0.005" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+
+    <!-- 废料回收盒 (红) -->
+    <body name="discard_bin" pos="-0.44 -0.17 -0.048">
+      <geom type="box" pos="0 0 0.004" size="0.072 0.072 0.004" rgba="0.42 0.16 0.18 1" friction="1.0 0.02 0.01"/>
+      <geom type="box" pos="0 0.068 0.022" size="0.072 0.004 0.018" rgba="0.56 0.20 0.22 1"/>
+      <geom type="box" pos="0 -0.068 0.022" size="0.072 0.004 0.018" rgba="0.56 0.20 0.22 1"/>
+      <geom type="box" pos="0.068 0 0.022" size="0.004 0.064 0.018" rgba="0.56 0.20 0.22 1"/>
+      <geom type="box" pos="-0.068 0 0.022" size="0.004 0.064 0.018" rgba="0.56 0.20 0.22 1"/>
+    </body>
+
+    <!-- 新芯片供料盘 (蓝) -->
+    <body name="feeder_tray" pos="-0.44 0.17 0.0">
+      <geom type="box" pos="0 0 -0.024" size="0.068 0.068 0.024" rgba="0.15 0.28 0.44 1" friction="1.1 0.02 0.01"/>
+      <geom type="box" pos="0 0.064 0.004" size="0.068 0.004 0.004" rgba="0.24 0.48 0.74 1" contype="0" conaffinity="0"/>
+      <geom type="box" pos="0 -0.064 0.004" size="0.068 0.004 0.004" rgba="0.24 0.48 0.74 1" contype="0" conaffinity="0"/>
+      <geom type="box" pos="0.064 0 0.004" size="0.004 0.060 0.004" rgba="0.24 0.48 0.74 1" contype="0" conaffinity="0"/>
+      <geom type="box" pos="-0.064 0 0.004" size="0.004 0.060 0.004" rgba="0.24 0.48 0.74 1" contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- 自动换刀架 -->
+    <body name="tool_rack" pos="0.44 -0.18 -0.048">
+      <geom type="box" pos="0 0 0.024" size="0.082 0.044 0.024" rgba="0.22 0.26 0.32 1" contype="0" conaffinity="0"/>
+      <geom type="box" pos="0 0.024 0.056" size="0.082 0.012 0.010" rgba="0.30 0.36 0.44 1" contype="0" conaffinity="0"/>
+      <geom name="rack_iron" type="cylinder" pos="-0.032 0 0.078" size="0.015 0.026" rgba="0.20 0.23 0.27 0.0" contype="0" conaffinity="0"/>
+      <geom name="rack_flux" type="cylinder" pos=" 0.032 0 0.078" size="0.014 0.028" rgba="0.94 0.72 0.24 0.85" contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- 自由刚体 1: 故障旧芯片 U3 -->
+    <body name="old_chip" pos="0 0 0.006">
+      <freejoint name="old_chip_jnt"/>
+      <geom name="old_chip_col" type="box" size="0.040 0.040 0.006" material="chip_old_mat" mass="0.045" friction="1.6 0.04 0.02"/>
+      <geom name="old_pinA_0" type="box" pos="0.04250 -0.03150 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 0.00000" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_0" type="box" pos="0.04560 -0.03150 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_0" type="box" pos="0.04900 -0.03150 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 0.00000" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_1" type="box" pos="0.04250 -0.02450 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 0.00000" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_1" type="box" pos="0.04560 -0.02450 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_1" type="box" pos="0.04900 -0.02450 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 0.00000" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_2" type="box" pos="0.04250 -0.01750 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 0.00000" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_2" type="box" pos="0.04560 -0.01750 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_2" type="box" pos="0.04900 -0.01750 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 0.00000" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_3" type="box" pos="0.04250 -0.01050 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 0.00000" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_3" type="box" pos="0.04560 -0.01050 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_3" type="box" pos="0.04900 -0.01050 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 0.00000" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_4" type="box" pos="0.04250 -0.00350 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 0.00000" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_4" type="box" pos="0.04560 -0.00350 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_4" type="box" pos="0.04900 -0.00350 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 0.00000" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_5" type="box" pos="0.04250 0.00350 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 0.00000" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_5" type="box" pos="0.04560 0.00350 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_5" type="box" pos="0.04900 0.00350 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 0.00000" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_6" type="box" pos="0.04250 0.01050 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 0.00000" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_6" type="box" pos="0.04560 0.01050 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_6" type="box" pos="0.04900 0.01050 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 0.00000" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_7" type="box" pos="0.04250 0.01750 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 0.00000" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_7" type="box" pos="0.04560 0.01750 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_7" type="box" pos="0.04900 0.01750 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 0.00000" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_8" type="box" pos="0.04250 0.02450 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 0.00000" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_8" type="box" pos="0.04560 0.02450 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_8" type="box" pos="0.04900 0.02450 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 0.00000" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_9" type="box" pos="0.04250 0.03150 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 0.00000" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_9" type="box" pos="0.04560 0.03150 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_9" type="box" pos="0.04900 0.03150 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 0.00000" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_10" type="box" pos="0.03150 0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_10" type="box" pos="0.03150 0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_10" type="box" pos="0.03150 0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_11" type="box" pos="0.02450 0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_11" type="box" pos="0.02450 0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_11" type="box" pos="0.02450 0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_12" type="box" pos="0.01750 0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_12" type="box" pos="0.01750 0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_12" type="box" pos="0.01750 0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_13" type="box" pos="0.01050 0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_13" type="box" pos="0.01050 0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_13" type="box" pos="0.01050 0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_14" type="box" pos="0.00350 0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_14" type="box" pos="0.00350 0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_14" type="box" pos="0.00350 0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_15" type="box" pos="-0.00350 0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_15" type="box" pos="-0.00350 0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_15" type="box" pos="-0.00350 0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_16" type="box" pos="-0.01050 0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_16" type="box" pos="-0.01050 0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_16" type="box" pos="-0.01050 0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_17" type="box" pos="-0.01750 0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_17" type="box" pos="-0.01750 0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_17" type="box" pos="-0.01750 0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_18" type="box" pos="-0.02450 0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_18" type="box" pos="-0.02450 0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_18" type="box" pos="-0.02450 0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_19" type="box" pos="-0.03150 0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_19" type="box" pos="-0.03150 0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_19" type="box" pos="-0.03150 0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_20" type="box" pos="-0.04250 0.03150 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 3.14159" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_20" type="box" pos="-0.04560 0.03150 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_20" type="box" pos="-0.04900 0.03150 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 3.14159" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_21" type="box" pos="-0.04250 0.02450 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 3.14159" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_21" type="box" pos="-0.04560 0.02450 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_21" type="box" pos="-0.04900 0.02450 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 3.14159" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_22" type="box" pos="-0.04250 0.01750 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 3.14159" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_22" type="box" pos="-0.04560 0.01750 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_22" type="box" pos="-0.04900 0.01750 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 3.14159" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_23" type="box" pos="-0.04250 0.01050 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 3.14159" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_23" type="box" pos="-0.04560 0.01050 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_23" type="box" pos="-0.04900 0.01050 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 3.14159" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_24" type="box" pos="-0.04250 0.00350 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 3.14159" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_24" type="box" pos="-0.04560 0.00350 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_24" type="box" pos="-0.04900 0.00350 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 3.14159" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_25" type="box" pos="-0.04250 -0.00350 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 3.14159" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_25" type="box" pos="-0.04560 -0.00350 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_25" type="box" pos="-0.04900 -0.00350 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 3.14159" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_26" type="box" pos="-0.04250 -0.01050 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 3.14159" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_26" type="box" pos="-0.04560 -0.01050 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_26" type="box" pos="-0.04900 -0.01050 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 3.14159" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_27" type="box" pos="-0.04250 -0.01750 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 3.14159" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_27" type="box" pos="-0.04560 -0.01750 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_27" type="box" pos="-0.04900 -0.01750 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 3.14159" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_28" type="box" pos="-0.04250 -0.02450 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 3.14159" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_28" type="box" pos="-0.04560 -0.02450 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_28" type="box" pos="-0.04900 -0.02450 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 3.14159" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_29" type="box" pos="-0.04250 -0.03150 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 3.14159" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_29" type="box" pos="-0.04560 -0.03150 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_29" type="box" pos="-0.04900 -0.03150 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 3.14159" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_30" type="box" pos="-0.03150 -0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 -1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_30" type="box" pos="-0.03150 -0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_30" type="box" pos="-0.03150 -0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 -1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_31" type="box" pos="-0.02450 -0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 -1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_31" type="box" pos="-0.02450 -0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_31" type="box" pos="-0.02450 -0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 -1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_32" type="box" pos="-0.01750 -0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 -1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_32" type="box" pos="-0.01750 -0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_32" type="box" pos="-0.01750 -0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 -1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_33" type="box" pos="-0.01050 -0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 -1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_33" type="box" pos="-0.01050 -0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_33" type="box" pos="-0.01050 -0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 -1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_34" type="box" pos="-0.00350 -0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 -1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_34" type="box" pos="-0.00350 -0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_34" type="box" pos="-0.00350 -0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 -1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_35" type="box" pos="0.00350 -0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 -1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_35" type="box" pos="0.00350 -0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_35" type="box" pos="0.00350 -0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 -1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_36" type="box" pos="0.01050 -0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 -1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_36" type="box" pos="0.01050 -0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_36" type="box" pos="0.01050 -0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 -1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_37" type="box" pos="0.01750 -0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 -1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_37" type="box" pos="0.01750 -0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_37" type="box" pos="0.01750 -0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 -1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_38" type="box" pos="0.02450 -0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 -1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_38" type="box" pos="0.02450 -0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_38" type="box" pos="0.02450 -0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 -1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinA_39" type="box" pos="0.03150 -0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 -1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinM_39" type="box" pos="0.03150 -0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="old_pinB_39" type="box" pos="0.03150 -0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 -1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- 自由刚体 2: 良品新芯片 -->
+    <body name="new_chip" pos="-0.44 0.17 0.006">
+      <freejoint name="new_chip_jnt"/>
+      <geom name="new_chip_col" type="box" size="0.040 0.040 0.006" material="chip_new_mat" mass="0.045" friction="1.6 0.04 0.02"/>
+      <geom name="new_pinA_0" type="box" pos="0.04250 -0.03150 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 0.00000" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_0" type="box" pos="0.04560 -0.03150 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_0" type="box" pos="0.04900 -0.03150 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 0.00000" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_1" type="box" pos="0.04250 -0.02450 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 0.00000" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_1" type="box" pos="0.04560 -0.02450 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_1" type="box" pos="0.04900 -0.02450 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 0.00000" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_2" type="box" pos="0.04250 -0.01750 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 0.00000" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_2" type="box" pos="0.04560 -0.01750 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_2" type="box" pos="0.04900 -0.01750 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 0.00000" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_3" type="box" pos="0.04250 -0.01050 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 0.00000" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_3" type="box" pos="0.04560 -0.01050 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_3" type="box" pos="0.04900 -0.01050 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 0.00000" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_4" type="box" pos="0.04250 -0.00350 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 0.00000" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_4" type="box" pos="0.04560 -0.00350 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_4" type="box" pos="0.04900 -0.00350 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 0.00000" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_5" type="box" pos="0.04250 0.00350 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 0.00000" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_5" type="box" pos="0.04560 0.00350 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_5" type="box" pos="0.04900 0.00350 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 0.00000" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_6" type="box" pos="0.04250 0.01050 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 0.00000" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_6" type="box" pos="0.04560 0.01050 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_6" type="box" pos="0.04900 0.01050 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 0.00000" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_7" type="box" pos="0.04250 0.01750 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 0.00000" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_7" type="box" pos="0.04560 0.01750 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_7" type="box" pos="0.04900 0.01750 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 0.00000" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_8" type="box" pos="0.04250 0.02450 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 0.00000" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_8" type="box" pos="0.04560 0.02450 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_8" type="box" pos="0.04900 0.02450 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 0.00000" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_9" type="box" pos="0.04250 0.03150 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 0.00000" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_9" type="box" pos="0.04560 0.03150 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 0.00000" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_9" type="box" pos="0.04900 0.03150 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 0.00000" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_10" type="box" pos="0.03150 0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_10" type="box" pos="0.03150 0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_10" type="box" pos="0.03150 0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_11" type="box" pos="0.02450 0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_11" type="box" pos="0.02450 0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_11" type="box" pos="0.02450 0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_12" type="box" pos="0.01750 0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_12" type="box" pos="0.01750 0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_12" type="box" pos="0.01750 0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_13" type="box" pos="0.01050 0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_13" type="box" pos="0.01050 0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_13" type="box" pos="0.01050 0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_14" type="box" pos="0.00350 0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_14" type="box" pos="0.00350 0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_14" type="box" pos="0.00350 0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_15" type="box" pos="-0.00350 0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_15" type="box" pos="-0.00350 0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_15" type="box" pos="-0.00350 0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_16" type="box" pos="-0.01050 0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_16" type="box" pos="-0.01050 0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_16" type="box" pos="-0.01050 0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_17" type="box" pos="-0.01750 0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_17" type="box" pos="-0.01750 0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_17" type="box" pos="-0.01750 0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_18" type="box" pos="-0.02450 0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_18" type="box" pos="-0.02450 0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_18" type="box" pos="-0.02450 0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_19" type="box" pos="-0.03150 0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_19" type="box" pos="-0.03150 0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_19" type="box" pos="-0.03150 0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_20" type="box" pos="-0.04250 0.03150 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 3.14159" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_20" type="box" pos="-0.04560 0.03150 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_20" type="box" pos="-0.04900 0.03150 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 3.14159" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_21" type="box" pos="-0.04250 0.02450 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 3.14159" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_21" type="box" pos="-0.04560 0.02450 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_21" type="box" pos="-0.04900 0.02450 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 3.14159" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_22" type="box" pos="-0.04250 0.01750 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 3.14159" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_22" type="box" pos="-0.04560 0.01750 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_22" type="box" pos="-0.04900 0.01750 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 3.14159" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_23" type="box" pos="-0.04250 0.01050 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 3.14159" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_23" type="box" pos="-0.04560 0.01050 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_23" type="box" pos="-0.04900 0.01050 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 3.14159" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_24" type="box" pos="-0.04250 0.00350 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 3.14159" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_24" type="box" pos="-0.04560 0.00350 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_24" type="box" pos="-0.04900 0.00350 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 3.14159" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_25" type="box" pos="-0.04250 -0.00350 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 3.14159" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_25" type="box" pos="-0.04560 -0.00350 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_25" type="box" pos="-0.04900 -0.00350 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 3.14159" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_26" type="box" pos="-0.04250 -0.01050 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 3.14159" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_26" type="box" pos="-0.04560 -0.01050 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_26" type="box" pos="-0.04900 -0.01050 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 3.14159" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_27" type="box" pos="-0.04250 -0.01750 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 3.14159" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_27" type="box" pos="-0.04560 -0.01750 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_27" type="box" pos="-0.04900 -0.01750 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 3.14159" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_28" type="box" pos="-0.04250 -0.02450 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 3.14159" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_28" type="box" pos="-0.04560 -0.02450 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_28" type="box" pos="-0.04900 -0.02450 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 3.14159" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_29" type="box" pos="-0.04250 -0.03150 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 3.14159" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_29" type="box" pos="-0.04560 -0.03150 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 3.14159" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_29" type="box" pos="-0.04900 -0.03150 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 3.14159" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_30" type="box" pos="-0.03150 -0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 -1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_30" type="box" pos="-0.03150 -0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_30" type="box" pos="-0.03150 -0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 -1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_31" type="box" pos="-0.02450 -0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 -1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_31" type="box" pos="-0.02450 -0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_31" type="box" pos="-0.02450 -0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 -1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_32" type="box" pos="-0.01750 -0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 -1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_32" type="box" pos="-0.01750 -0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_32" type="box" pos="-0.01750 -0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 -1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_33" type="box" pos="-0.01050 -0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 -1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_33" type="box" pos="-0.01050 -0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_33" type="box" pos="-0.01050 -0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 -1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_34" type="box" pos="-0.00350 -0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 -1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_34" type="box" pos="-0.00350 -0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_34" type="box" pos="-0.00350 -0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 -1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_35" type="box" pos="0.00350 -0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 -1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_35" type="box" pos="0.00350 -0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_35" type="box" pos="0.00350 -0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 -1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_36" type="box" pos="0.01050 -0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 -1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_36" type="box" pos="0.01050 -0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_36" type="box" pos="0.01050 -0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 -1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_37" type="box" pos="0.01750 -0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 -1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_37" type="box" pos="0.01750 -0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_37" type="box" pos="0.01750 -0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 -1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_38" type="box" pos="0.02450 -0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 -1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_38" type="box" pos="0.02450 -0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_38" type="box" pos="0.02450 -0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 -1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinA_39" type="box" pos="0.03150 -0.04250 0.0006" size="0.0028 0.0013 0.0010" euler="0 0 -1.57080" rgba="0.84 0.87 0.90 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinM_39" type="box" pos="0.03150 -0.04560 -0.0018" size="0.0009 0.0013 0.0026" euler="0 0 -1.57080" rgba="0.82 0.85 0.89 1" contype="0" conaffinity="0"/>
+      <geom name="new_pinB_39" type="box" pos="0.03150 -0.04900 -0.0042" size="0.0040 0.0013 0.0009" euler="0 0 -1.57080" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
+    </body>
+
+
+    <!-- ================= Universal Robots UR5e 工业六轴臂 (A) ================= -->
+    <body name="ur5e_a_pedestal" pos="-0.6400 0.0000 -0.0500">
+      <geom type="cylinder" pos="0 0 -0.015" size="0.085 0.015" rgba="0.20 0.23 0.27 1" contype="0" conaffinity="0"/>
+      <body name="arm_a_base" pos="0 0 0" euler="0 0 0.000000" childclass="ur5e">
+        <inertial mass="4.0" pos="0 0 0" diaginertia="0.004433 0.004433 0.0072"/>
+        <geom mesh="base_0" material="black" class="ur_vis"/>
+        <geom mesh="base_1" material="jointgray" class="ur_vis"/>
+        <body name="arm_a_shoulder" pos="0 0 0.163">
+          <inertial mass="3.7" pos="0 0 0" diaginertia="0.010267 0.010267 0.00666"/>
+          <joint name="a_j0" axis="0 0 1" class="ur_j_big"/>
+          <geom mesh="shoulder_0" material="urblue" class="ur_vis"/>
+          <geom mesh="shoulder_1" material="black" class="ur_vis"/>
+          <geom mesh="shoulder_2" material="jointgray" class="ur_vis"/>
+          <body name="arm_a_upper" pos="0 0.138 0" quat="1 0 1 0">
+            <inertial mass="8.393" pos="0 0 0.2125" diaginertia="0.133886 0.133886 0.015107"/>
+            <joint name="a_j1" axis="0 1 0" class="ur_j_big"/>
+            <geom mesh="upperarm_0" material="linkgray" class="ur_vis"/>
+            <geom mesh="upperarm_1" material="black" class="ur_vis"/>
+            <geom mesh="upperarm_2" material="jointgray" class="ur_vis"/>
+            <geom mesh="upperarm_3" material="urblue" class="ur_vis"/>
+            <body name="arm_a_fore" pos="0 -0.131 0.425">
+              <inertial mass="2.275" pos="0 0 0.196" diaginertia="0.03118 0.03118 0.004095"/>
+              <joint name="a_j2" axis="0 1 0" range="-3.14159 3.14159" class="ur_j_big"/>
+              <geom mesh="forearm_0" material="urblue" class="ur_vis"/>
+              <geom mesh="forearm_1" material="linkgray" class="ur_vis"/>
+              <geom mesh="forearm_2" material="black" class="ur_vis"/>
+              <geom mesh="forearm_3" material="jointgray" class="ur_vis"/>
+              <body name="arm_a_wrist1" pos="0 0 0.392" quat="1 0 1 0">
+                <inertial mass="1.219" pos="0 0.127 0" diaginertia="0.00256 0.00256 0.002194"/>
+                <joint name="a_j3" axis="0 1 0" class="ur_j_small"/>
+                <geom mesh="wrist1_0" material="black" class="ur_vis"/>
+                <geom mesh="wrist1_1" material="urblue" class="ur_vis"/>
+                <geom mesh="wrist1_2" material="jointgray" class="ur_vis"/>
+                <body name="arm_a_wrist2" pos="0 0.127 0">
+                  <inertial mass="1.219" pos="0 0 0.1" diaginertia="0.00256 0.00256 0.002194"/>
+                  <joint name="a_j4" axis="0 0 1" class="ur_j_small"/>
+                  <geom mesh="wrist2_0" material="black" class="ur_vis"/>
+                  <geom mesh="wrist2_1" material="urblue" class="ur_vis"/>
+                  <geom mesh="wrist2_2" material="jointgray" class="ur_vis"/>
+                  <body name="arm_a_wrist3" pos="0 0 0.1">
+                    <inertial mass="0.189" pos="0 0.077 0" quat="1 0 0 1" diaginertia="0.000132 0.000099 0.000099"/>
+                    <joint name="a_j5" axis="0 1 0" class="ur_j_small"/>
+                    <geom mesh="wrist3" material="linkgray" class="ur_vis"/>
+                    <!-- 法兰安装座 (quat 将法兰外法向对齐为工具 -Z 方向) -->
+                    <body name="arm_a_tool" pos="0 0.100 0" quat="0.7071068 0.7071068 0 0">
+                      <geom type="cylinder" pos="0 0 -0.012" size="0.031 0.012" rgba="0.14 0.16 0.19 1" contype="0" conaffinity="0"/>
+
+                      <geom type="cylinder" pos="0 0 -0.040" size="0.018 0.018" rgba="0.76 0.79 0.83 1" contype="0" conaffinity="0"/>
+                      <geom name="a_force_cell" type="cylinder" pos="0 0 -0.064" size="0.020 0.007" rgba="0.20 0.58 0.82 1" contype="0" conaffinity="0"/>
+                      <site name="a_tip" pos="0 0 -0.140" size="0.003" rgba="0.2 0.9 1 0.5"/>
+                      <body name="a_jaw_l" pos="0 0.004 -0.078">
+                        <joint name="a_grip_l" type="slide" axis="0 1 0" range="-0.003 0.065" damping="2.2" armature="0.008"/>
+                        <geom name="a_blade_l" type="box" pos="0 0 -0.034" size="0.0045 0.0022 0.034" rgba="0.75 0.79 0.84 1" friction="1.8 0.05 0.02" mass="0.02"/>
+                        <site name="a_touch_l_site" pos="0 -0.0022 -0.060" size="0.005 0.002 0.010" type="box" rgba="0 1 1 0"/>
+                      </body>
+                      <body name="a_jaw_r" pos="0 -0.004 -0.078">
+                        <joint name="a_grip_r" type="slide" axis="0 -1 0" range="-0.003 0.065" damping="2.2" armature="0.008"/>
+                        <geom name="a_blade_r" type="box" pos="0 0 -0.034" size="0.0045 0.0022 0.034" rgba="0.75 0.79 0.84 1" friction="1.8 0.05 0.02" mass="0.02"/>
+                        <site name="a_touch_r_site" pos="0 0.0022 -0.060" size="0.005 0.002 0.010" type="box" rgba="0 1 1 0"/>
+                      </body>
+
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+
+
+    <!-- ================= Universal Robots UR5e 工业六轴臂 (B) ================= -->
+    <body name="ur5e_b_pedestal" pos="0.6400 0.0000 -0.0500">
+      <geom type="cylinder" pos="0 0 -0.015" size="0.085 0.015" rgba="0.20 0.23 0.27 1" contype="0" conaffinity="0"/>
+      <body name="arm_b_base" pos="0 0 0" euler="0 0 3.141593" childclass="ur5e">
+        <inertial mass="4.0" pos="0 0 0" diaginertia="0.004433 0.004433 0.0072"/>
+        <geom mesh="base_0" material="black" class="ur_vis"/>
+        <geom mesh="base_1" material="jointgray" class="ur_vis"/>
+        <body name="arm_b_shoulder" pos="0 0 0.163">
+          <inertial mass="3.7" pos="0 0 0" diaginertia="0.010267 0.010267 0.00666"/>
+          <joint name="b_j0" axis="0 0 1" class="ur_j_big"/>
+          <geom mesh="shoulder_0" material="uramber" class="ur_vis"/>
+          <geom mesh="shoulder_1" material="black" class="ur_vis"/>
+          <geom mesh="shoulder_2" material="jointgray" class="ur_vis"/>
+          <body name="arm_b_upper" pos="0 0.138 0" quat="1 0 1 0">
+            <inertial mass="8.393" pos="0 0 0.2125" diaginertia="0.133886 0.133886 0.015107"/>
+            <joint name="b_j1" axis="0 1 0" class="ur_j_big"/>
+            <geom mesh="upperarm_0" material="linkgray" class="ur_vis"/>
+            <geom mesh="upperarm_1" material="black" class="ur_vis"/>
+            <geom mesh="upperarm_2" material="jointgray" class="ur_vis"/>
+            <geom mesh="upperarm_3" material="uramber" class="ur_vis"/>
+            <body name="arm_b_fore" pos="0 -0.131 0.425">
+              <inertial mass="2.275" pos="0 0 0.196" diaginertia="0.03118 0.03118 0.004095"/>
+              <joint name="b_j2" axis="0 1 0" range="-3.14159 3.14159" class="ur_j_big"/>
+              <geom mesh="forearm_0" material="uramber" class="ur_vis"/>
+              <geom mesh="forearm_1" material="linkgray" class="ur_vis"/>
+              <geom mesh="forearm_2" material="black" class="ur_vis"/>
+              <geom mesh="forearm_3" material="jointgray" class="ur_vis"/>
+              <body name="arm_b_wrist1" pos="0 0 0.392" quat="1 0 1 0">
+                <inertial mass="1.219" pos="0 0.127 0" diaginertia="0.00256 0.00256 0.002194"/>
+                <joint name="b_j3" axis="0 1 0" class="ur_j_small"/>
+                <geom mesh="wrist1_0" material="black" class="ur_vis"/>
+                <geom mesh="wrist1_1" material="uramber" class="ur_vis"/>
+                <geom mesh="wrist1_2" material="jointgray" class="ur_vis"/>
+                <body name="arm_b_wrist2" pos="0 0.127 0">
+                  <inertial mass="1.219" pos="0 0 0.1" diaginertia="0.00256 0.00256 0.002194"/>
+                  <joint name="b_j4" axis="0 0 1" class="ur_j_small"/>
+                  <geom mesh="wrist2_0" material="black" class="ur_vis"/>
+                  <geom mesh="wrist2_1" material="uramber" class="ur_vis"/>
+                  <geom mesh="wrist2_2" material="jointgray" class="ur_vis"/>
+                  <body name="arm_b_wrist3" pos="0 0 0.1">
+                    <inertial mass="0.189" pos="0 0.077 0" quat="1 0 0 1" diaginertia="0.000132 0.000099 0.000099"/>
+                    <joint name="b_j5" axis="0 1 0" class="ur_j_small"/>
+                    <geom mesh="wrist3" material="linkgray" class="ur_vis"/>
+                    <!-- 法兰安装座 (quat 将法兰外法向对齐为工具 -Z 方向) -->
+                    <body name="arm_b_tool" pos="0 0.100 0" quat="0.7071068 0.7071068 0 0">
+                      <geom type="cylinder" pos="0 0 -0.012" size="0.031 0.012" rgba="0.14 0.16 0.19 1" contype="0" conaffinity="0"/>
+
+                      <geom name="b_iron_handle" type="cylinder" pos="0 0 -0.054" size="0.017 0.028" rgba="0.20 0.23 0.27 1" contype="0" conaffinity="0"/>
+                      <geom name="b_iron_ring" type="cylinder" pos="0 0 -0.036" size="0.0185 0.004" rgba="0.92 0.48 0.16 1" contype="0" conaffinity="0"/>
+                      <geom name="b_iron_shaft" type="cylinder" pos="0 0 -0.102" size="0.007 0.020" rgba="0.76 0.80 0.84 1" contype="0" conaffinity="0"/>
+                      <geom name="b_iron_cone" type="cylinder" pos="0 0 -0.128" size="0.0045 0.009" rgba="0.92 0.38 0.14 1" contype="0" conaffinity="0"/>
+                      <geom name="b_iron_point" type="sphere" pos="0 0 -0.139" size="0.0028" rgba="1.0 0.46 0.12 1" contype="0" conaffinity="0"/>
+                      <geom name="b_flux_barrel" type="cylinder" pos="0 0 -0.062" size="0.015 0.032" rgba="0.94 0.72 0.24 0.0" contype="0" conaffinity="0"/>
+                      <geom name="b_flux_cap" type="cylinder" pos="0 0 -0.032" size="0.0165 0.004" rgba="0.92 0.94 0.96 0.0" contype="0" conaffinity="0"/>
+                      <geom name="b_flux_hub" type="cylinder" pos="0 0 -0.102" size="0.006 0.008" rgba="0.22 0.68 0.98 0.0" contype="0" conaffinity="0"/>
+                      <geom name="b_flux_needle" type="cylinder" pos="0 0 -0.124" size="0.0018 0.015" rgba="0.82 0.85 0.90 0.0" contype="0" conaffinity="0"/>
+                      <site name="b_tip" pos="0 0 -0.140" size="0.003" rgba="1 0.6 0.2 0.5"/>
+
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+
+
+    <!-- ================= Universal Robots UR5e 工业六轴臂 (C) ================= -->
+    <body name="ur5e_c_pedestal" pos="0.0000 0.6200 -0.0500">
+      <geom type="cylinder" pos="0 0 -0.015" size="0.085 0.015" rgba="0.20 0.23 0.27 1" contype="0" conaffinity="0"/>
+      <body name="arm_c_base" pos="0 0 0" euler="0 0 -1.570796" childclass="ur5e">
+        <inertial mass="4.0" pos="0 0 0" diaginertia="0.004433 0.004433 0.0072"/>
+        <geom mesh="base_0" material="black" class="ur_vis"/>
+        <geom mesh="base_1" material="jointgray" class="ur_vis"/>
+        <body name="arm_c_shoulder" pos="0 0 0.163">
+          <inertial mass="3.7" pos="0 0 0" diaginertia="0.010267 0.010267 0.00666"/>
+          <joint name="c_j0" axis="0 0 1" class="ur_j_big"/>
+          <geom mesh="shoulder_0" material="urslate" class="ur_vis"/>
+          <geom mesh="shoulder_1" material="black" class="ur_vis"/>
+          <geom mesh="shoulder_2" material="jointgray" class="ur_vis"/>
+          <body name="arm_c_upper" pos="0 0.138 0" quat="1 0 1 0">
+            <inertial mass="8.393" pos="0 0 0.2125" diaginertia="0.133886 0.133886 0.015107"/>
+            <joint name="c_j1" axis="0 1 0" class="ur_j_big"/>
+            <geom mesh="upperarm_0" material="linkgray" class="ur_vis"/>
+            <geom mesh="upperarm_1" material="black" class="ur_vis"/>
+            <geom mesh="upperarm_2" material="jointgray" class="ur_vis"/>
+            <geom mesh="upperarm_3" material="urslate" class="ur_vis"/>
+            <body name="arm_c_fore" pos="0 -0.131 0.425">
+              <inertial mass="2.275" pos="0 0 0.196" diaginertia="0.03118 0.03118 0.004095"/>
+              <joint name="c_j2" axis="0 1 0" range="-3.14159 3.14159" class="ur_j_big"/>
+              <geom mesh="forearm_0" material="urslate" class="ur_vis"/>
+              <geom mesh="forearm_1" material="linkgray" class="ur_vis"/>
+              <geom mesh="forearm_2" material="black" class="ur_vis"/>
+              <geom mesh="forearm_3" material="jointgray" class="ur_vis"/>
+              <body name="arm_c_wrist1" pos="0 0 0.392" quat="1 0 1 0">
+                <inertial mass="1.219" pos="0 0.127 0" diaginertia="0.00256 0.00256 0.002194"/>
+                <joint name="c_j3" axis="0 1 0" class="ur_j_small"/>
+                <geom mesh="wrist1_0" material="black" class="ur_vis"/>
+                <geom mesh="wrist1_1" material="urslate" class="ur_vis"/>
+                <geom mesh="wrist1_2" material="jointgray" class="ur_vis"/>
+                <body name="arm_c_wrist2" pos="0 0.127 0">
+                  <inertial mass="1.219" pos="0 0 0.1" diaginertia="0.00256 0.00256 0.002194"/>
+                  <joint name="c_j4" axis="0 0 1" class="ur_j_small"/>
+                  <geom mesh="wrist2_0" material="black" class="ur_vis"/>
+                  <geom mesh="wrist2_1" material="urslate" class="ur_vis"/>
+                  <geom mesh="wrist2_2" material="jointgray" class="ur_vis"/>
+                  <body name="arm_c_wrist3" pos="0 0 0.1">
+                    <inertial mass="0.189" pos="0 0.077 0" quat="1 0 0 1" diaginertia="0.000132 0.000099 0.000099"/>
+                    <joint name="c_j5" axis="0 1 0" class="ur_j_small"/>
+                    <geom mesh="wrist3" material="linkgray" class="ur_vis"/>
+                    <!-- 法兰安装座 (quat 将法兰外法向对齐为工具 -Z 方向) -->
+                    <body name="arm_c_tool" pos="0 0.100 0" quat="0.7071068 0.7071068 0 0">
+                      <geom type="cylinder" pos="0 0 -0.012" size="0.031 0.012" rgba="0.14 0.16 0.19 1" contype="0" conaffinity="0"/>
+
+                      <geom type="cylinder" pos="0 0 -0.062" size="0.025 0.036" rgba="0.22 0.25 0.30 1" contype="0" conaffinity="0"/>
+                      <geom type="cylinder" pos="0 0 -0.036" size="0.026 0.004" rgba="0.52 0.64 0.78 1" contype="0" conaffinity="0"/>
+                      <geom name="c_nozzle" type="cylinder" pos="0 0 -0.114" size="0.015 0.016" rgba="0.72 0.75 0.80 1" contype="0" conaffinity="0"/>
+                      <geom name="c_nozzle_tip" type="cylinder" pos="0 0 -0.135" size="0.011 0.005" rgba="0.78 0.54 0.38 1" contype="0" conaffinity="0"/>
+                      <geom name="c_air_jet1" type="cylinder" pos="0 0 -0.158" size="0.016 0.020" rgba="1.0 0.52 0.14 0.0" contype="0" conaffinity="0"/>
+                      <geom name="c_air_jet2" type="cylinder" pos="0 0 -0.186" size="0.028 0.016" rgba="1.0 0.38 0.08 0.0" contype="0" conaffinity="0"/>
+                      <site name="c_tip" pos="0 0 -0.140" size="0.003" rgba="0.7 0.5 1 0.5"/>
+
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+
+
+    <body name="smoke_0" mocap="true" pos="0 0 -2.0"><geom name="smoke_g_0" type="sphere" size="0.009" rgba="0.78 0.84 0.90 0.0" contype="0" conaffinity="0"/></body>
+    <body name="smoke_1" mocap="true" pos="0 0 -2.0"><geom name="smoke_g_1" type="sphere" size="0.009" rgba="0.78 0.84 0.90 0.0" contype="0" conaffinity="0"/></body>
+    <body name="smoke_2" mocap="true" pos="0 0 -2.0"><geom name="smoke_g_2" type="sphere" size="0.009" rgba="0.78 0.84 0.90 0.0" contype="0" conaffinity="0"/></body>
+    <body name="smoke_3" mocap="true" pos="0 0 -2.0"><geom name="smoke_g_3" type="sphere" size="0.009" rgba="0.78 0.84 0.90 0.0" contype="0" conaffinity="0"/></body>
+    <body name="smoke_4" mocap="true" pos="0 0 -2.0"><geom name="smoke_g_4" type="sphere" size="0.009" rgba="0.78 0.84 0.90 0.0" contype="0" conaffinity="0"/></body>
+    <body name="smoke_5" mocap="true" pos="0 0 -2.0"><geom name="smoke_g_5" type="sphere" size="0.009" rgba="0.78 0.84 0.90 0.0" contype="0" conaffinity="0"/></body>
+    <body name="smoke_6" mocap="true" pos="0 0 -2.0"><geom name="smoke_g_6" type="sphere" size="0.009" rgba="0.78 0.84 0.90 0.0" contype="0" conaffinity="0"/></body>
+    <body name="smoke_7" mocap="true" pos="0 0 -2.0"><geom name="smoke_g_7" type="sphere" size="0.009" rgba="0.78 0.84 0.90 0.0" contype="0" conaffinity="0"/></body>
+    <body name="smoke_8" mocap="true" pos="0 0 -2.0"><geom name="smoke_g_8" type="sphere" size="0.009" rgba="0.78 0.84 0.90 0.0" contype="0" conaffinity="0"/></body>
+    <body name="smoke_9" mocap="true" pos="0 0 -2.0"><geom name="smoke_g_9" type="sphere" size="0.009" rgba="0.78 0.84 0.90 0.0" contype="0" conaffinity="0"/></body>
+  </worldbody>
+
+  <equality>
+    <weld name="grip_old" body1="arm_a_tool" body2="old_chip" relpose="0 0 -0.140 1 0 0 0" active="false" solref="0.008 1"/>
+    <weld name="grip_new" body1="arm_a_tool" body2="new_chip" relpose="0 0 -0.140 1 0 0 0" active="false" solref="0.008 1"/>
+  </equality>
+
+  <actuator>
+    <general name="act_a_j0" joint="a_j0" class="ur_act_big"/>
+    <general name="act_a_j1" joint="a_j1" class="ur_act_big"/>
+    <general name="act_a_j2" joint="a_j2" class="ur_act_big"/>
+    <general name="act_a_j3" joint="a_j3" class="ur_act_small"/>
+    <general name="act_a_j4" joint="a_j4" class="ur_act_small"/>
+    <general name="act_a_j5" joint="a_j5" class="ur_act_small"/>
+    <general name="act_b_j0" joint="b_j0" class="ur_act_big"/>
+    <general name="act_b_j1" joint="b_j1" class="ur_act_big"/>
+    <general name="act_b_j2" joint="b_j2" class="ur_act_big"/>
+    <general name="act_b_j3" joint="b_j3" class="ur_act_small"/>
+    <general name="act_b_j4" joint="b_j4" class="ur_act_small"/>
+    <general name="act_b_j5" joint="b_j5" class="ur_act_small"/>
+    <general name="act_c_j0" joint="c_j0" class="ur_act_big"/>
+    <general name="act_c_j1" joint="c_j1" class="ur_act_big"/>
+    <general name="act_c_j2" joint="c_j2" class="ur_act_big"/>
+    <general name="act_c_j3" joint="c_j3" class="ur_act_small"/>
+    <general name="act_c_j4" joint="c_j4" class="ur_act_small"/>
+    <general name="act_c_j5" joint="c_j5" class="ur_act_small"/>
+    <position name="act_a_grip_l" joint="a_grip_l" kp="320" kv="22" forcerange="-35 35"/>
+    <position name="act_a_grip_r" joint="a_grip_r" kp="320" kv="22" forcerange="-35 35"/>
+  </actuator>
+
+  <sensor>
+    <touch name="touch_jaw_L" site="a_touch_l_site"/>
+    <touch name="touch_jaw_R" site="a_touch_r_site"/>
+    <user name="IR_Tmax_x100C" dim="1" needstage="acc"/>
+    <user name="IR_PadMin_x100C" dim="1" needstage="acc"/>
+    <user name="Rebound_Disp_mm" dim="1" needstage="acc"/>
+    <user name="Contact_Force_N" dim="1" needstage="acc"/>
+  </sensor>
+</mujoco>

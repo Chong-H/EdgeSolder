@@ -1,0 +1,85 @@
+{
+  "status": "passed",
+  "slides": 9,
+  "notes": [
+    {
+      "part": "ppt/notesSlides/notesSlide1.xml",
+      "paragraphs": 8,
+      "nativeBullets": 3,
+      "headingsBold": true,
+      "twoBlankLines": true
+    },
+    {
+      "part": "ppt/notesSlides/notesSlide2.xml",
+      "paragraphs": 7,
+      "nativeBullets": 2,
+      "headingsBold": true,
+      "twoBlankLines": true
+    },
+    {
+      "part": "ppt/notesSlides/notesSlide3.xml",
+      "paragraphs": 7,
+      "nativeBullets": 2,
+      "headingsBold": true,
+      "twoBlankLines": true
+    },
+    {
+      "part": "ppt/notesSlides/notesSlide4.xml",
+      "paragraphs": 7,
+      "nativeBullets": 2,
+      "headingsBold": true,
+      "twoBlankLines": true
+    },
+    {
+      "part": "ppt/notesSlides/notesSlide5.xml",
+      "paragraphs": 8,
+      "nativeBullets": 3,
+      "headingsBold": true,
+      "twoBlankLines": true
+    },
+    {
+      "part": "ppt/notesSlides/notesSlide6.xml",
+      "paragraphs": 7,
+      "nativeBullets": 2,
+      "headingsBold": true,
+      "twoBlankLines": true
+    },
+    {
+      "part": "ppt/notesSlides/notesSlide7.xml",
+      "paragraphs": 7,
+      "nativeBullets": 2,
+      "headingsBold": true,
+      "twoBlankLines": true
+    },
+    {
+      "part": "ppt/notesSlides/notesSlide8.xml",
+      "paragraphs": 11,
+      "nativeBullets": 6,
+      "headingsBold": true,
+      "twoBlankLines": true
+    },
+    {
+      "part": "ppt/notesSlides/notesSlide9.xml",
+      "paragraphs": 7,
+      "nativeBullets": 2,
+      "headingsBold": true,
+      "twoBlankLines": true
+    }
+  ],
+  "chartCachedValues": [
+    248.95205688476562,
+    269.0145263671875
+  ],
+  "embeddedWorkbookValues": [
+    248.95205688476562,
+    269.0145263671875
+  ],
+  "valuesMatchSourceJSON": true,
+  "sourceNotePresent": true,
+  "mediaParts": [
+    "ppt/media/image.png",
+    "ppt/media/image2.png",
+    "ppt/media/image3.png"
+  ],
+  "nativePowerPointOpened": false
+}

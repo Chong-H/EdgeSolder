@@ -1,0 +1,233 @@
+{
+  "passed": false,
+  "source": "scratch\\rework-v3\\motion.npz",
+  "existingXml": "C:\\WorkSpace\\0Study\\AdvCN\\3rd\\mujoco_sim\\workstation.xml",
+  "qposNewChipAddress": 7,
+  "method": "actual recorded freejoint poses; full-quaternion pin-foot bottom polygons clipped against each indexed copper pad",
+  "mmPerSceneUnit": 125.0,
+  "tolerances": {
+    "min_foot_overlap_fraction": 0.8,
+    "max_abs_transverse_scene": 0.00075,
+    "max_abs_longitudinal_scene": 0.0035,
+    "max_abs_yaw_deg": 1.0,
+    "max_tilt_deg": 1.0,
+    "low_approach_foot_height_scene": 0.04,
+    "max_approach_xy_span_scene": 0.00075,
+    "max_approach_yaw_span_deg": 0.5,
+    "max_approach_upstep_scene": 0.0003,
+    "max_release_translation_step_scene": 0.002,
+    "max_release_rotation_step_deg": 0.5,
+    "max_settled_xy_step_scene": 0.0015,
+    "max_settled_z_step_scene": 0.001,
+    "max_settled_rotation_step_deg": 0.5,
+    "max_reflow_xy_excursion_scene": 0.001,
+    "max_reflow_yaw_excursion_deg": 0.5
+  },
+  "failures": [
+    {
+      "check": "all_40_pin_foot_overlap",
+      "value": 0.0,
+      "limit": 0.8
+    },
+    {
+      "check": "transverse_pad_centre_error",
+      "value": 0.012244176157765376,
+      "limit": 0.00075
+    },
+    {
+      "check": "longitudinal_pad_centre_error",
+      "value": 0.011461667691229777,
+      "limit": 0.0035
+    },
+    {
+      "check": "aligned_before_contact_and_after_release",
+      "value": 6.187029980457908,
+      "limit": 1.0
+    },
+    {
+      "check": "chip_plane_tilt",
+      "value": 1.3931148485818683,
+      "limit": 1.0
+    },
+    {
+      "check": "vertical_approach_xy_drift",
+      "value": 0.001662404202233861,
+      "limit": 0.00075
+    },
+    {
+      "check": "vertical_approach_yaw_drift",
+      "value": 0.5667565019777214,
+      "limit": 0.5
+    },
+    {
+      "check": "vertical_approach_no_upward_jump",
+      "value": 0.00045052495453807,
+      "limit": 0.0003
+    },
+    {
+      "check": "post_release_rotation_continuity",
+      "value": 0.9943060769723284,
+      "limit": 0.5
+    },
+    {
+      "check": "no_large_reflow_self_alignment",
+      "value": 0.010070786386804335,
+      "limit": 0.001
+    },
+    {
+      "check": "no_large_reflow_rotation",
+      "value": 6.127379583356657,
+      "limit": 0.5
+    }
+  ],
+  "scoredFrames": 1020,
+  "approachFrames": 19,
+  "allInspectedFrames": 1053,
+  "globalScoredMinimumOverlap": 0.0,
+  "globalScoredMaxAbsTransverseScene": 0.012244176157765376,
+  "globalScoredMaxAbsLongitudinalScene": 0.011461667691229777,
+  "globalScoredMaxAbsYawDeg": 6.187029980457908,
+  "approach": {
+    "xySpanScene": 0.001662404202233861,
+    "yawSpanDeg": 0.5667565019777214,
+    "largestUpstepScene": 0.00045052495453807
+  },
+  "continuity": {
+    "releaseTranslationStepScene": 0.0009325054664529998,
+    "releaseRotationStepDeg": 0.17793313267539201,
+    "postReleaseXYStepScene": 0.0011509950471122559,
+    "postReleaseZStepScene": 0.0009315936450351708,
+    "postReleaseRotationStepDeg": 0.9943060769723284,
+    "limitation": "Continuity is bounded at recorded frame resolution; subframe discontinuities cannot be ruled out."
+  },
+  "reflow": {
+    "maxXYExcursionScene": 0.010070786386804335,
+    "maxYawExcursionDeg": 6.127379583356657,
+    "finalXYChangeFromBeforeReflowScene": 0.008725561246234475
+  },
+  "metadataCrossCheck": {
+    "maxPartPositionDifferenceScene": 0.0027072581180460206,
+    "maxYawDifferenceDeg": 0.19324167377348545,
+    "note": "part/yaw may represent the previous mj_step kinematic update; recorded qpos is authoritative"
+  },
+  "snapshots": {
+    "low_approach_start": {
+      "frame": 4467,
+      "videoTimeS": 148.9,
+      "modelTimeS": 139.102,
+      "positionScene": [
+        0.005988878378931847,
+        -0.00487811033453676,
+        0.02459615182752324
+      ],
+      "yawDeg": 5.613149410071038,
+      "tiltDeg": 0.7422770602022221,
+      "minFootOverlapFraction": 0.0,
+      "pinsWithAnyOverlap": 20,
+      "pinsWith80PercentOverlap": 8,
+      "maxAbsTransverseScene": 0.010870539975544234,
+      "maxAbsLongitudinalScene": 0.010244036566485872,
+      "minFootBottomMinusPadTopScene": 0.017985693152025833,
+      "maxFootBottomMinusPadTopScene": 0.019407466494335297
+    },
+    "last_frame_before_release": {
+      "frame": 4485,
+      "videoTimeS": 149.5,
+      "modelTimeS": 139.702,
+      "positionScene": [
+        0.006746039097562647,
+        -0.005266999529074788,
+        0.00664003876253473
+      ],
+      "yawDeg": 6.179905912048758,
+      "tiltDeg": 0.02005840911627833,
+      "minFootOverlapFraction": 0.0,
+      "pinsWithAnyOverlap": 20,
+      "pinsWith80PercentOverlap": 5,
+      "maxAbsTransverseScene": 0.012202776659920067,
+      "maxAbsLongitudinalScene": 0.0114205855015471,
+      "minFootBottomMinusPadTopScene": 0.0007185292545753992,
+      "maxFootBottomMinusPadTopScene": 0.0007615488939952461
+    },
+    "first_released": {
+      "frame": 4486,
+      "videoTimeS": 149.53333333333333,
+      "modelTimeS": 139.734,
+      "positionScene": [
+        0.006774561993087263,
+        -0.00526458271660832,
+        0.006601921728465364
+      ],
+      "yawDeg": 6.180814043203162,
+      "tiltDeg": 0.017225719040261444,
+      "minFootOverlapFraction": 0.0,
+      "pinsWithAnyOverlap": 20,
+      "pinsWith80PercentOverlap": 5,
+      "maxAbsTransverseScene": 0.01223214187201623,
+      "maxAbsLongitudinalScene": 0.01144970507950753,
+      "minFootBottomMinusPadTopScene": 0.0006831886060228793,
+      "maxFootBottomMinusPadTopScene": 0.0007206553110096122
+    },
+    "before_reflow": {
+      "frame": 4758,
+      "videoTimeS": 158.6,
+      "modelTimeS": 148.802,
+      "positionScene": [
+        0.006749310948942414,
+        -0.005273236300628985,
+        0.005784489159567661
+      ],
+      "yawDeg": 6.187029980457913,
+      "tiltDeg": 0.0,
+      "minFootOverlapFraction": 0.0,
+      "pinsWithAnyOverlap": 20,
+      "pinsWith80PercentOverlap": 5,
+      "maxAbsTransverseScene": 0.01221372734611277,
+      "maxAbsLongitudinalScene": 0.01142960770627881,
+      "minFootBottomMinusPadTopScene": -0.00011551084043233981,
+      "maxFootBottomMinusPadTopScene": -0.00011551084043233807
+    },
+    "first_reflow": {
+      "frame": 4759,
+      "videoTimeS": 158.63333333333333,
+      "modelTimeS": 148.834,
+      "positionScene": [
+        0.006749310948942414,
+        -0.005273236300628985,
+        0.005784489159567661
+      ],
+      "yawDeg": 6.187029980457913,
+      "tiltDeg": 0.0,
+      "minFootOverlapFraction": 0.0,
+      "pinsWithAnyOverlap": 20,
+      "pinsWith80PercentOverlap": 5,
+      "maxAbsTransverseScene": 0.01221372734611277,
+      "maxAbsLongitudinalScene": 0.01142960770627881,
+      "minFootBottomMinusPadTopScene": -0.00011551084043233981,
+      "maxFootBottomMinusPadTopScene": -0.00011551084043233807
+    },
+    "final": {
+      "frame": 5486,
+      "videoTimeS": 182.86666666666667,
+      "modelTimeS": 166.492,
+      "positionScene": [
+        -0.00012868535717207652,
+        9.598951645715759e-05,
+        0.005784489159567673
+      ],
+      "yawDeg": 0.059650397101265386,
+      "tiltDeg": 0.0,
+      "minFootOverlapFraction": 1.0,
+      "pinsWithAnyOverlap": 40,
+      "pinsWith80PercentOverlap": 40,
+      "maxAbsTransverseScene": 0.00017971611472078486,
+      "maxAbsLongitudinalScene": 0.0011615064249488292,
+      "minFootBottomMinusPadTopScene": -0.00011551084043233113,
+      "maxFootBottomMinusPadTopScene": -0.00011551084043232246
+    }
+  },
+  "buildModelSourceSHA256": "98fd010059646b8a382dda371d3c092f46cc0fb288d38198191a74670a067503",
+  "xmlSHA256": "371f4f6722f467d971595c1864609dc9a1d16c6d752f6a6597e517cb5c79aa60",
+  "scope": "Geometric overlap and recorded motion only. Not solder wetting, electrical continuity, or hardware accuracy.",
+  "perFrameAll40PinsDetails": "scratch\\rework-v3\\placement-details.npz"
+}

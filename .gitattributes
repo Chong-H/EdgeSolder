@@ -1,0 +1,9 @@
+*.npz binary -delta
+*.pptx binary
+*.jpg binary
+*.png binary
+*.bat text eol=crlf
+lib/three.module.min.js linguist-vendored
+EdgeSolder_Sim.html linguist-generated
+deliverables/** linguist-generated
+scratch/** linguist-generated

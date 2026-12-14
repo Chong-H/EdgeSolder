@@ -1,0 +1,321 @@
+{
+  "videoDurationS": 368.048,
+  "simulationSha256": "1a79dec5ac2a463afe816362e27780c50392be915cae6a46f1a79cca0c998959",
+  "files": [
+    {
+      "path": "EdgeSolder_Sim.html",
+      "sha256": "1a79dec5ac2a463afe816362e27780c50392be915cae6a46f1a79cca0c998959",
+      "bytes": 734946
+    },
+    {
+      "path": "README.md",
+      "sha256": "27251c0cc4240603bf95548f5dad8cc6db7653b871fbfa7bdd4b13190132285c",
+      "bytes": 4388
+    },
+    {
+      "path": "PROGRESS.md",
+      "sha256": "43b0cd87b45d29d5cb21297a0d4980dbd8a644391012604b7ec3aeb943685060",
+      "bytes": 6647
+    },
+    {
+      "path": "build.ps1",
+      "sha256": "5658834b53655394cd75e60a4ade43e45d885b41070fee8df4325904bdebde96",
+      "bytes": 543
+    },
+    {
+      "path": "test.ps1",
+      "sha256": "fb59d90b07bc5a52539d4887357c89abbb31e89f9a01c9ca67034feef8c02634",
+      "bytes": 985
+    },
+    {
+      "path": "src\\app.html",
+      "sha256": "3df016af0f0ae1ab0cd3cd1dabc22c016937af3fb9a2514791d398665d7e2124",
+      "bytes": 64282
+    },
+    {
+      "path": "lib\\three.module.min.js",
+      "sha256": "3e690ac7d180b0aadf0891bea39eec643e29e2d3e75c99b18689518665f69ba6",
+      "bytes": 670681
+    },
+    {
+      "path": "scripts\\build-demo-video.py",
+      "sha256": "3350ced2de6fe2be25adcd6740e748fa3005e4e2894e80b67b204902cae71614",
+      "bytes": 9264
+    },
+    {
+      "path": "scripts\\build-narration.ps1",
+      "sha256": "e840641bd097c667d61fcfd9270a3745d4d8fba6c0b3d0bc184eef40147858af",
+      "bytes": 2041
+    },
+    {
+      "path": "scripts\\build-presentation-player.mjs",
+      "sha256": "8d283c4193da05ef18a4f6073d1da1d582a7ed78dc2cad40d85ffba120804b75",
+      "bytes": 4119
+    },
+    {
+      "path": "scripts\\build-presentation.mjs",
+      "sha256": "7cf73ff787b27d595987f532e4cbeb9a56e80ec8f35407e00843698eb8be2a8f",
+      "bytes": 17520
+    },
+    {
+      "path": "scripts\\chart-provenance.py",
+      "sha256": "9ae3b03c17a5787bdf967a75bb9f7951b92757c4dfeab74237a2d3268a88cd24",
+      "bytes": 3262
+    },
+    {
+      "path": "scripts\\package.ps1",
+      "sha256": "b21d7941f0f770c1b16f036c98366565e5d3bbbb3219a06138b4c9f638a15899",
+      "bytes": 558
+    },
+    {
+      "path": "scripts\\presentation-content.json",
+      "sha256": "e38c69721c00cdf0fd753c955e2dc2bc67e360c8a4fe91c10c1c5b102a4f4340",
+      "bytes": 5770
+    },
+    {
+      "path": "scripts\\record-simulation.cjs",
+      "sha256": "d0060be7d7553b18e04569647ac45619e8791d8e10d8f6f3290ae4be1a097b6e",
+      "bytes": 5221
+    },
+    {
+      "path": "scripts\\verify.cjs",
+      "sha256": "4566d8550018996412288547993b9fff525915a9249a7f13fd05350a94f1c093",
+      "bytes": 4741
+    },
+    {
+      "path": "scripts\\__pycache__\\build-demo-video.cpython-39.pyc",
+      "sha256": "97763019f2c7aa63623cbe8a023adb1dff5758c88963b82e15a5c6baffa35836",
+      "bytes": 9150
+    },
+    {
+      "path": "deliverables\\EdgeSolder_讲稿与分镜.txt",
+      "sha256": "f0f83647083e1701ca25ff002565a56c37f01d2cbf039906ab1e63220763df24",
+      "bytes": 5677
+    },
+    {
+      "path": "deliverables\\EdgeSolder_演示稿.html",
+      "sha256": "bfe844dcf4437385c7de703ddb75fdf6d857f030edff39e93912c4167c2b40f6",
+      "bytes": 2604562
+    },
+    {
+      "path": "deliverables\\EdgeSolder_Demo_初剪_1080p30.mp4",
+      "sha256": "473db2dac97019d5a124ddcd15817f80ec250d7b4362e905ecf54acc8d41e57f",
+      "bytes": 30834165
+    },
+    {
+      "path": "deliverables\\EdgeSolder_Demo_预览.jpg",
+      "sha256": "1d5504f1bebb2bb7c00e8fd10f2f6a12bd2cc1426a4dad42d336a9a2e1017e59",
+      "bytes": 69465
+    },
+    {
+      "path": "deliverables\\EdgeSolder_Demo_字幕.srt",
+      "sha256": "30a7a84dc1522400fcff7fa901928b31c700da9c099e6c80108601adfd4fb9a3",
+      "bytes": 5886
+    },
+    {
+      "path": "deliverables\\EdgeSolder_Demo.pptx",
+      "sha256": "5d8f9ba44a73e5553617df188ee895943bea716b122fb637dd81ee5a75103758",
+      "bytes": 1868617
+    },
+    {
+      "path": "deliverables\\verification\\cloud-seed42.json",
+      "sha256": "b84255ed51d3487cbf080732ddcdf2e6d822656aaf302f947f64aa5942decc81",
+      "bytes": 453991
+    },
+    {
+      "path": "deliverables\\verification\\cloud-seed7.json",
+      "sha256": "0e84ff83087608e365a0676e3257820338d6791d07db4cc0c4473f7af2a33ddb",
+      "bytes": 443215
+    },
+    {
+      "path": "deliverables\\verification\\cloud-seed99.json",
+      "sha256": "83aec82fcb35d70f4e6feb6b8ba85b895dddecea62df70117bbda291f25c7080",
+      "bytes": 453043
+    },
+    {
+      "path": "deliverables\\verification\\cloud-step0.png",
+      "sha256": "7a569412e097a7c10365cc4595a01e77dfa92f5ef3746b4fe83afcee197d51af",
+      "bytes": 503624
+    },
+    {
+      "path": "deliverables\\verification\\cloud-step1.png",
+      "sha256": "eea9b0b328644d2562af1d9a9cd2e8b1f57fefa797545325217e957f99fecc42",
+      "bytes": 810366
+    },
+    {
+      "path": "deliverables\\verification\\cloud-step2.png",
+      "sha256": "dda7dd706d2c02cbb53b497b5c267c8827511aef2eb0516cd93f3ac21497bc3d",
+      "bytes": 785856
+    },
+    {
+      "path": "deliverables\\verification\\cloud-step3.png",
+      "sha256": "abd3931bd0760eba4755b91c2fb196383ac003150fbf3e15761871962881937d",
+      "bytes": 1111839
+    },
+    {
+      "path": "deliverables\\verification\\cloud-step4.png",
+      "sha256": "200814dee2b2a379bdc5f42eb021a3777aaadac2d9dd951a1c6d9f10ec664808",
+      "bytes": 953000
+    },
+    {
+      "path": "deliverables\\verification\\cloud-step5.png",
+      "sha256": "686eaa125220e3d8948109f50e031f23472203c75122f90799e6e72a245849a3",
+      "bytes": 1204840
+    },
+    {
+      "path": "deliverables\\verification\\cloud-step6.png",
+      "sha256": "733eb532898c45a47db5c9728e66a0dfb4120f522e11a770a2fb3896d4d6da48",
+      "bytes": 819794
+    },
+    {
+      "path": "deliverables\\verification\\cloud-step7.png",
+      "sha256": "37abb4b7af91273710a14d376debd3882a0f91e6c2853a12b58d65219ef0e83f",
+      "bytes": 444439
+    },
+    {
+      "path": "deliverables\\verification\\cloud-step8.png",
+      "sha256": "8bf92692547a9aabbeff701c95cc2fe4cadfe5b31f4072287b995395343663a1",
+      "bytes": 1010245
+    },
+    {
+      "path": "deliverables\\verification\\cloud-step9.png",
+      "sha256": "de679ecd7000ff2b4b2863f1e057ec5cae13353cb5929b460c2acae54323ee42",
+      "bytes": 640830
+    },
+    {
+      "path": "deliverables\\verification\\comparison.json",
+      "sha256": "4fb80237c04722680f10f0027c6539bf4962dd7b332a089c5ac2fdc0013e9a08",
+      "bytes": 15966
+    },
+    {
+      "path": "deliverables\\verification\\edge-seed42.json",
+      "sha256": "1bdabb0b10971dda0da58a6d1bd90e28fd294d686efd83b8a8a1f901f705b71c",
+      "bytes": 452111
+    },
+    {
+      "path": "deliverables\\verification\\edge-seed7.json",
+      "sha256": "02785430d2573a1bc2ba0f9ed85358a68f052df0525ddeb7aa886a3baf85503a",
+      "bytes": 452150
+    },
+    {
+      "path": "deliverables\\verification\\edge-seed99.json",
+      "sha256": "8a52d7888ac968717d248bc4bce9fe42917361c7c2dcd9a37339950e865078b1",
+      "bytes": 452155
+    },
+    {
+      "path": "deliverables\\verification\\edge-step0.png",
+      "sha256": "abaa7cecc9b52946e24f9df5c134f70deec4029320212c013efe42e377ce7658",
+      "bytes": 502983
+    },
+    {
+      "path": "deliverables\\verification\\edge-step1.png",
+      "sha256": "c50f98523455109a883563b138fbf79adf90df17c6f4dd07d15b1fcdf9e85b32",
+      "bytes": 810715
+    },
+    {
+      "path": "deliverables\\verification\\edge-step2.png",
+      "sha256": "93c4c70db33fe00e79aaac80e6f14b4f2c5636367b87755992967edf46cab5d0",
+      "bytes": 784326
+    },
+    {
+      "path": "deliverables\\verification\\edge-step3.png",
+      "sha256": "dbddb3e699a3db7efff9a202a309cfca28b797254dca55d93c10498728b856de",
+      "bytes": 1094816
+    },
+    {
+      "path": "deliverables\\verification\\edge-step4.png",
+      "sha256": "775213096c29f625400534d587bf0da101b584df4dd6c86cbefef9c061efa618",
+      "bytes": 940987
+    },
+    {
+      "path": "deliverables\\verification\\edge-step5.png",
+      "sha256": "86512fbcf3fa5ce745c02b7d6f4134b97da03f63528161b32cd11985e57ee52e",
+      "bytes": 1186655
+    },
+    {
+      "path": "deliverables\\verification\\edge-step6.png",
+      "sha256": "2cf9845c621e2553d545af7cc1943e7be1ce7c8c6475763d216c1ac53bbd9fe5",
+      "bytes": 803778
+    },
+    {
+      "path": "deliverables\\verification\\edge-step7.png",
+      "sha256": "3b6f3da0935dab5f0758a97ede54f0d29c767f04f0c20a65833ae6d792861ec4",
+      "bytes": 436253
+    },
+    {
+      "path": "deliverables\\verification\\edge-step8.png",
+      "sha256": "3f01956840594cf7b8a2d8084e58df40f46e96bf4a416bc8888150c7af153b9d",
+      "bytes": 1007332
+    },
+    {
+      "path": "deliverables\\verification\\edge-step9.png",
+      "sha256": "16f427803d20635d7cfff53cd6799dccc5b8885cb22f795729479e117d3f0461",
+      "bytes": 609835
+    },
+    {
+      "path": "deliverables\\verification\\normal-playback.png",
+      "sha256": "57acde689f5e70a420a9c8204b2bd29c2f321ce24b6813d31b6f1b8ced2c89e0",
+      "bytes": 836731
+    },
+    {
+      "path": "deliverables\\verification\\presentation-content-verification.json",
+      "sha256": "f00d9ba276221ff14839a66e0fc0c1fbab83e7951421f81648c2a808c6ec1ec4",
+      "bytes": 2003
+    },
+    {
+      "path": "deliverables\\verification\\presentation-validation.json",
+      "sha256": "64e93bec9e62ba940371a47cd96dcef52121d8eec9702980cf63a6522de7f9b3",
+      "bytes": 7258
+    },
+    {
+      "path": "deliverables\\verification\\test-output.txt",
+      "sha256": "2a41f4ae96760335f792a4f6273b86c5d8863f73f1b8e1014fbbaebd5f87ab1e",
+      "bytes": 17043
+    },
+    {
+      "path": "deliverables\\verification\\workstation-clean.png",
+      "sha256": "eda9b8c752f1f3bc864dd9c03ac46d71a4193267950961a0164985a0b2e6c8e4",
+      "bytes": 355652
+    },
+    {
+      "path": "deliverables\\video\\视频素材说明.txt",
+      "sha256": "b9ab727ca3ffe0dfd939d3606adabd3ce2e67826adbe05ec7f96e0f0337fe31b",
+      "bytes": 1778
+    },
+    {
+      "path": "deliverables\\video\\EdgeSolder_初剪_制作清单.json",
+      "sha256": "e599484c49dd419af12e352b59e86de73c9de8db9dd7d01bab05e6cbbad75e57",
+      "bytes": 3162
+    },
+    {
+      "path": "deliverables\\video\\EdgeSolder_纯云端_程序实录_1080p30.mp4",
+      "sha256": "95f0cc6397222505d3cf195b4f7546f4c2b80240bdf7b63f2fb5e7ec5c365683",
+      "bytes": 31817696
+    },
+    {
+      "path": "deliverables\\video\\EdgeSolder_云边协同_程序实录_1080p30.mp4",
+      "sha256": "9ccf910ffb74e8e04f46548b1e78b08cde70c9653c4f9584a6896dc64808d679",
+      "bytes": 31333838
+    },
+    {
+      "path": "deliverables\\video\\EdgeSolder_cloud_录制元数据.json",
+      "sha256": "8f24c6948bfc386686f297051b7ede582f048d336692b765d1582c6db50f0e14",
+      "bytes": 725
+    },
+    {
+      "path": "deliverables\\video\\EdgeSolder_edge_录制元数据.json",
+      "sha256": "ea26c807a046f2ea8ce7b57591021570635b668a3841f1069cd309a255974e0a",
+      "bytes": 724
+    }
+  ],
+  "date": "2026-12-11",
+  "checks": {
+    "fixedStepBatchInvariant": true,
+    "editablePresentationValidated": true,
+    "offlineDefaultChromeSecurity": true,
+    "allThreeVideosDecode": true,
+    "ordinaryPlayback": true,
+    "sixModeSeedRuns": true
+  },
+  "project": "EdgeSolder"
+}

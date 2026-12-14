@@ -1,0 +1,94 @@
+{
+  "file": "C:\\WorkSpace\\0Study\\AdvCN\\3rd\\deliverables\\EdgeSolder_Demo_初剪_1080p30.mp4",
+  "voice": "Microsoft Huihui Desktop",
+  "kind": "review cut",
+  "encodedFps": 30,
+  "width": 1920,
+  "height": 1080,
+  "durationS": 368.048,
+  "simulationSource": "C:\\WorkSpace\\0Study\\AdvCN\\3rd\\scratch\\video-build\\simulation-edge.mp4",
+  "timeline": [
+    {
+      "slide": 1,
+      "title": "EdgeSolder",
+      "startS": 0.0,
+      "durationS": 29.666666666666668
+    },
+    {
+      "slide": 2,
+      "title": "芯片返修需要理解任务，也需要及时控制",
+      "startS": 29.666666666666668,
+      "durationS": 37.6
+    },
+    {
+      "slide": 3,
+      "title": "双模视觉观察焊点，三台机械臂分工操作",
+      "startS": 67.26666666666667,
+      "durationS": 37.8
+    },
+    {
+      "slide": 4,
+      "title": "云端规划工序，边缘运行闭环，端侧执行动作",
+      "startS": 105.06666666666666,
+      "durationS": 41.5
+    },
+    {
+      "slide": 5,
+      "title": "九步返修流程由温度与接触状态衔接",
+      "startS": 146.56666666666666,
+      "durationS": 52.0
+    },
+    {
+      "slide": 6,
+      "title": "热场与芯片运动来自简化计算模型",
+      "startS": 198.56666666666666,
+      "durationS": 42.766666666666666
+    },
+    {
+      "slide": 7,
+      "title": "对比只改变控制周期与观测延迟",
+      "startS": 241.33333333333331,
+      "durationS": 41.63333333333333
+    },
+    {
+      "slide": 8,
+      "title": "本场景中，云端慢闭环出现温度超限",
+      "startS": 282.96666666666664,
+      "durationS": 41.333333333333336
+    },
+    {
+      "slide": 9,
+      "title": "下一步把模型反馈接到真实工作站",
+      "startS": 324.29999999999995,
+      "durationS": 43.666666666666664
+    }
+  ],
+  "disclosure": "System TTS narration. Ordinary-browser simulation footage, edited for pacing. Simplified, uncalibrated model; VLM/RAG/AOI are illustrative.",
+  "sha256": "473db2dac97019d5a124ddcd15817f80ec250d7b4362e905ecf54acc8d41e57f",
+  "simulationCapture": {
+    "mode": "edge",
+    "speed": 2,
+    "normalPlayback": true,
+    "seed": 42,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4050 Laptop GPU (0x000028E1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "encodedFps": 30,
+    "captureFrames": 1999,
+    "captureDurationS": 41.281553983688354,
+    "averageCapturedFps": 48.42356469404878,
+    "simulationDurationS": 78.605000000001,
+    "peakTemperatureC": 248.95205688476562,
+    "simulationSourceSha256": "1a79dec5ac2a463afe816362e27780c50392be915cae6a46f1a79cca0c998959",
+    "recordingSha256": "9ccf910ffb74e8e04f46548b1e78b08cde70c9653c4f9584a6896dc64808d679",
+    "encodedDurationS": 41.366667,
+    "simulationToRecordingDurationRatio": 1.9002014351313583,
+    "sourceVersionVerified": true
+  },
+  "scriptSha256": "e38c69721c00cdf0fd753c955e2dc2bc67e360c8a4fe91c10c1c5b102a4f4340",
+  "checks": {
+    "fullDecodePassed": true,
+    "keyFramesReviewed": 9,
+    "operationSequenceReviewed": true,
+    "audioMeanDb": -19.3,
+    "audioPeakDb": -1.3
+  }
+}

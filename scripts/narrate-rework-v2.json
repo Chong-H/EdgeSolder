@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "status": "timings_confirmed",
+  "voice": "Microsoft Huihui Desktop",
+  "rate": 0,
+  "segments": [
+    {"id":"cloud", "step":1, "title":"预设识别与工序规划", "start":0, "end":4.233, "text":"云边协同返修，云端识别为预设情景。"},
+    {"id":"preheat-melt", "step":2, "stepRange":[2,3], "title":"预热与熔融识别", "start":4.233, "end":10.8, "text":"本地闭环调节热风功率，等待焊点达到熔融阈值。"},
+    {"id":"probe", "step":4, "title":"镊子触探", "start":10.8, "end":14.067, "text":"轻推再释放，观察回弹。"},
+    {"id":"remove", "step":5, "title":"拆除旧芯片", "start":14.067, "end":19.133, "text":"镊子夹起旧芯片，移入回收盒。"},
+    {"id":"level", "step":6, "title":"平整残锡", "start":19.133, "end":26.033, "text":"烙铁沿四边拖扫，把残锡推平，准备清洁板面。"},
+    {"id":"sponge-intro", "step":7, "title":"海绵接近与第一道擦拭", "start":26.033, "end":32.05, "text":"换上耐高温海绵，先贴近板面，再沿四道路径擦拭。"},
+    {"id":"sponge-contact", "step":7, "title":"海绵接触与横向擦拭", "start":32.15, "end":40.7, "text":"海绵压到板面并横向移动，覆盖到的焊油残留才会减少。"},
+    {"id":"sponge-check", "step":7, "title":"清洁后检查", "start":41.1, "end":43.9, "text":"检查清洁后的焊盘。"},
+    {"id":"paste-align", "step":8, "title":"点膏针筒对准焊盘", "start":43.9, "end":48.5, "text":"换成锡膏针筒，对准空焊盘。"},
+    {"id":"paste-gate", "step":8, "title":"实际针尖位置与高度门限", "start":49.3, "end":56.7, "text":"系统按仿真针尖的位置与高度判定，阀门打开后才累计出膏。"},
+    {"id":"paste-rise", "step":8, "title":"出膏时随膏体升针", "start":57.4, "end":63.8, "text":"针筒一边出膏，一边随膏体增长缓慢升针。"},
+    {"id":"paste-order", "step":8, "title":"关阀抬针与移位次序", "start":64.6, "end":71.8, "text":"随后关阀、抬针、平移，再下降到下个焊盘。"},
+    {"id":"paste-architecture", "step":8, "title":"云边分工与本地模拟调度", "start":73.0, "end":82.5, "text":"云端规划是预设情景，逐点动作和状态判断在本地仿真中执行。"},
+    {"id":"paste-check", "step":8, "title":"四边点膏后检查", "start":84.35, "end":87.033, "text":"四边完成，准备贴片。"},
+    {"id":"place", "step":9, "title":"贴装新芯片", "start":87.033, "end":91.7, "text":"镊子取新片，对位后放上焊盘。"},
+    {"id":"flux", "step":10, "title":"补涂助焊剂", "start":91.7, "end":99.5, "text":"点涂针筒沿引脚补涂助焊剂，为回流做准备。"},
+    {"id":"reflow", "step":11, "title":"回流冷却与仿真边界", "start":99.5, "end":111.1667, "text":"再次回流，自对中后冷却固化。锡膏沉积和热场采用简化模型，尚未验证真实焊接质量。"}
+  ]
+}
